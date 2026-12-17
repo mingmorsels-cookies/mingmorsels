@@ -8,11 +8,11 @@ const AVAILABLE_ITEMS = [
   { id: 'orange', name: 'Orange Peel Cookie', img: '/thumbs/orange.webp', price: 40, type: 'cookie' },
   { id: 'walnut', name: 'Walnut Cookies', img: '/thumbs/walnut.webp', price: 40, type: 'cookie', unavailable: true },
   { id: 'walnut_sf', name: 'Sugarfree Walnut Cookies', img: '/thumbs/walnut_sf.webp', price: 40, type: 'cookie', unavailable: true },
-  { id: 'strawberry', name: 'Strawberry Muffin', img: '/thumbs/strawberry.webp', price: 40, type: 'muffin' },
-  { id: 'pinacolada', name: 'Pinacolada Muffin', img: '/thumbs/pinacolada.webp', price: 40, type: 'muffin' },
-  { id: 'butterscotch', name: 'Butterscotch Muffin', img: '/thumbs/butterscotch.webp', price: 40, type: 'muffin' },
-  { id: 'chocochip', name: 'Chocochip Muffin', img: '/thumbs/chocochip.webp', price: 40, type: 'muffin' },
-  { id: 'blackcurrant', name: 'Blackcurrant Muffin', img: '/thumbs/blackcurrant.webp', price: 40, type: 'muffin' }
+  { id: 'strawberry', name: 'Strawberry Muffin', img: '/thumbs/strawberry.webp', price: 40, type: 'muffin', unavailable: true },
+  { id: 'pinacolada', name: 'Pinacolada Muffin', img: '/thumbs/pinacolada.webp', price: 40, type: 'muffin', unavailable: true },
+  { id: 'butterscotch', name: 'Butterscotch Muffin', img: '/thumbs/butterscotch.webp', price: 40, type: 'muffin', unavailable: true },
+  { id: 'chocochip', name: 'Chocochip Muffin', img: '/thumbs/chocochip.webp', price: 40, type: 'muffin', unavailable: true },
+  { id: 'blackcurrant', name: 'Blackcurrant Muffin', img: '/thumbs/blackcurrant.webp', price: 40, type: 'muffin', unavailable: true }
 ];
 
 const BOX_OPTIONS = {

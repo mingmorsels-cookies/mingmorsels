@@ -91,7 +91,7 @@ export class NotificationService {
 
           <div>
             <h2 style="color: #3D2000; font-size: 20px; margin-top: 0;">Order Confirmed ✅ — #${order.id}</h2>
-            <p style="color: #665241; line-height: 1.6;">Dear ${order.user_name || 'Connoisseur'}, your handcrafted artisanal selection has been accepted and is now entering our baking studio. 🍪</p>
+            <p style="color: #665241; line-height: 1.6;">Dear ${order.user_name || 'Connoisseur'}, your unique artisanal selection has been accepted and is now entering our baking studio. 🍪</p>
 
             ${isCOD ? `
             <div style="background: #FFF8E1; border: 1.5px solid #F9A825; border-radius: 10px; padding: 14px 16px; margin: 0 0 20px 0;">
@@ -123,7 +123,7 @@ export class NotificationService {
             <div style="background: #F1F8E9; border-radius: 12px; border: 1px solid #A5D6A7; padding: 16px; margin: 24px 0;">
               <p style="margin: 0 0 6px 0; font-size: 12px; font-weight: 700; color: #388E3C; text-transform: uppercase;">🏪 Store Pickup Details</p>
               <p style="margin: 0 0 8px 0; font-size: 14px; color: #3D2000; font-weight: 600;">mingmorsels Production House</p>
-              <p style="margin: 0 0 10px 0; font-size: 13px; color: #5D4037; line-height: 1.5;">1st A, Main Road, mingmorsels, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560026</p>
+              <p style="margin: 0 0 10px 0; font-size: 13px; color: #5D4037; line-height: 1.5;">1st A, Main Road, mingmorsels, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560039</p>
               ${order.pickup_pin ? `<p style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #C8960C; background: #FAF6F0; padding: 8px 12px; border-radius: 8px; display: inline-block;">🔑 Your Pickup PIN: ${order.pickup_pin}</p>` : ''}
               
               ${(new Date(order.created_at || Date.now()).getDay() === 0) ? `
@@ -140,7 +140,12 @@ export class NotificationService {
             ` : `
             <div style="background: #FDFBF8; border-radius: 12px; border: 1px solid #EADCCB; padding: 16px; margin: 24px 0;">
               <p style="margin: 0 0 6px 0; font-size: 12px; font-weight: 700; color: #705840; text-transform: uppercase;">📦 Delivery Address</p>
-              <p style="margin: 0; font-size: 14px; color: #3D2000;">${order.shipping_address || 'Express Bengaluru Delivery'}</p>
+              <p style="margin: 0 0 6px 0; font-size: 14px; color: #3D2000;">${order.shipping_address || 'Express Bengaluru Delivery'}</p>
+              <p style="margin: 0; font-size: 12px; color: #8C7355;">
+                🚚 Partner: <strong>${order.logistics_provider === 'NIMBUSPOST' ? (order.shipping_speed === 'standard' ? 'Standard Delivery (NimbusPost)' : 'Pan-India Express (NimbusPost)') : 'Express ~1 Hr (Shiprocket Quick)'}</strong>
+                ${order.estimated_delivery ? ` &nbsp;|&nbsp; Est. Delivery: <strong>${order.estimated_delivery}</strong>` : ''}
+                ${order.delivery_fee !== undefined ? ` &nbsp;|&nbsp; Delivery Fee: <strong>${Number(order.delivery_fee) === 0 ? 'FREE' : '₹' + order.delivery_fee}</strong>` : ''}
+              </p>
             </div>
             `}
 
@@ -201,6 +206,73 @@ export class NotificationService {
     }
 
     return true;
+  }
+
+  /**
+   * Sends Dispatch & Live Tracking Email to Customer when order is handed to Shiprocket Quick / NimbusPost.
+   */
+  async sendOrderDispatchedEmail(order) {
+    if (!order || !order.user_email) return false;
+
+    const baseUrl = process.env.BASE_URL || 'https://www.mingmorsels.com';
+    const trackingUrl = order.tracking_url || `${baseUrl}/track-order.html?order_id=${order.id}`;
+    const isQuick = order.logistics_provider === 'SHIPROCKET_QUICK';
+    const courierLabel = order.courier_name || (isQuick ? 'Shiprocket Quick (Bengaluru Express)' : 'NimbusPost Express');
+    const awb = order.shipway_awb || 'PENDING';
+    const eta = order.estimated_delivery || (isQuick ? 'Today (45–90 mins)' : '2–4 Business Days');
+
+    const htmlBody = `
+      <!DOCTYPE html>
+      <html>
+      <head><meta charset="utf-8"><title>Order Dispatched - #${order.id}</title></head>
+      <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 24px; background-color: #FAF6F0;">
+        <div style="max-width: 600px; margin: 0 auto; background: #FFFFFF; border-radius: 12px; border: 1px solid #EADCCB; padding: 30px;">
+          <h2 style="color: #3D2000; margin-top: 0;">🚚 Your Order Has Been Dispatched! — #${order.id}</h2>
+          <p style="color: #665241; line-height: 1.6;">
+            Dear ${order.user_name || 'Valued Customer'}, your fresh mingmorsels treats have left our bakery and are on their way to you!
+          </p>
+          <div style="background: #FDFBF8; border: 1px solid #EADCCB; border-radius: 10px; padding: 16px; margin: 20px 0; font-size: 13.5px; color: #3D2000; line-height: 1.7;">
+            <div><strong>Delivery Partner:</strong> ${courierLabel}</div>
+            <div><strong>Tracking ID / AWB:</strong> <span style="font-family:monospace; color:#8C5803;">${awb}</span></div>
+            <div><strong>Estimated Delivery:</strong> ${eta}</div>
+          </div>
+          <div style="text-align: center; margin: 24px 0;">
+            <a href="${trackingUrl}" style="display: inline-block; background: #C8960C; color: #120E0B; padding: 13px 26px; border-radius: 8px; font-weight: 800; text-decoration: none; font-size: 14px; text-transform: uppercase;">🚚 Track Live Delivery</a>
+          </div>
+          <p style="font-size: 12px; color: #8C7355; text-align: center; margin-bottom: 0;">mingmorsels · Miora Delights Private Limited · Bengaluru</p>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const subject = `🚚 Order #${order.id} Dispatched via ${courierLabel} | mingmorsels`;
+    if (this.resend) {
+      try {
+        await this.resend.emails.send({
+          from: 'mingmorsels <orders@mingmorsels.com>',
+          to: [order.user_email],
+          subject,
+          html: htmlBody
+        });
+        return true;
+      } catch (e) {
+        console.warn('Resend dispatch email warning:', e.message);
+      }
+    }
+    if (this.transporter) {
+      try {
+        await this.transporter.sendMail({
+          from: `"mingmorsels Confectionery 🍪" <${process.env.SMTP_USER || process.env.GMAIL_USER || 'mingmorsels@gmail.com'}>`,
+          to: order.user_email,
+          subject,
+          html: htmlBody
+        });
+        return true;
+      } catch (e) {
+        console.warn('SMTP dispatch email warning:', e.message);
+      }
+    }
+    return false;
   }
 
   /**
@@ -300,8 +372,12 @@ export class NotificationService {
               </tr>
               <tr>
                 <td style="color: #8C7355;">Fulfillment:</td>
-                <td style="font-weight: 700; color: ${isPickup ? '#1E824C' : '#2980B9'};">
-                  ${isPickup ? `🏪 Store Pickup (Counter PIN: ${order.pickup_pin || '----'})` : '🚚 Express Courier Delivery'}
+                <td style="font-weight: 700; color: ${isPickup ? '#1E824C' : (order.logistics_provider === 'NIMBUSPOST' ? '#D35400' : '#2980B9')};">
+                  ${isPickup
+                    ? `🏪 Store Pickup (Counter PIN: ${order.pickup_pin || '----'})`
+                    : (order.logistics_provider === 'NIMBUSPOST'
+                        ? '📦 NimbusPost (Outside Bengaluru — Select Delivery Partner)'
+                        : '🛵 Shiprocket Quick (Auto-Assigned Bengaluru Express)')}
                 </td>
               </tr>
               <tr>
@@ -318,6 +394,15 @@ export class NotificationService {
               </tr>
             </table>
           </div>
+
+          ${(!isPickup && (order.needs_courier_selection || order.logistics_provider === 'NIMBUSPOST')) ? `
+          <div style="background: #FFF3E0; border: 2px solid #E67E22; border-radius: 10px; padding: 14px 16px; margin-bottom: 22px;">
+            <div style="font-weight: 800; color: #D35400; font-size: 14px; margin-bottom: 4px;">⚠️ Action Required: Select NimbusPost Delivery Partner</div>
+            <p style="margin: 0; font-size: 13px; color: #5D4037; line-height: 1.5;">
+              This order is <strong>outside Bengaluru</strong> and has been auto-assigned to <strong>NimbusPost</strong>. Please open the Admin Portal and select your preferred courier partner (e.g., Shadowfax, Amazon Shipping, Delhivery, BlueDart) before dispatching.
+            </p>
+          </div>
+          ` : ''}
 
           <!-- Items Ordered Section -->
           <h2 style="font-size: 16px; color: #3D2000; margin: 0 0 12px; border-bottom: 2px solid #C8960C; padding-bottom: 6px;">
@@ -349,7 +434,8 @@ export class NotificationService {
       </html>
     `;
 
-    const subject = `🚨 New Order Alert! #${order.id} (₹${order.total_amount}) — ${order.user_name || 'Customer'}`;
+    const isNimbusPending = !isPickup && (order.needs_courier_selection || order.logistics_provider === 'NIMBUSPOST');
+    const subject = `${isNimbusPending ? '📦 [Select NimbusPost Courier] ' : '🚨 '}New Order Alert! #${order.id} (₹${order.total_amount}) — ${order.user_name || 'Customer'}`;
 
     if (this.resend) {
       try {

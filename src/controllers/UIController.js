@@ -308,7 +308,7 @@ export class UIController {
         link: '/product.html?id=butterscotch',
         text: 'Butterscotch Muffin',
         image: '/img-butterscotch.webp',
-        highlights: ['Caramelized Butterscotch Drops', 'Golden Soft-Baked Cake', 'Crunchy Toffee Bits', 'Handcrafted Recipe']
+        highlights: ['Caramelized Butterscotch Drops', 'Golden Soft-Baked Cake', 'Crunchy Toffee Bits', 'Unique Recipe']
       }
     ];
 
@@ -505,7 +505,7 @@ export class UIController {
               <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #FFE082, #D4AF37); display:flex; align-items:center; justify-content:center; font-size:20px; color:#1A0E08; flex-shrink:0;">✍️</div>
               <div style="text-align:left;">
                 <h4 style="margin:0; font-size:15px; color:#FAF6F0; font-weight:700;">Add / Write a Customer Review</h4>
-                <p style="margin:3px 0 0; font-size:12px; color:rgba(250,246,240,0.8);">Click to rate and review our handcrafted treats</p>
+                <p style="margin:3px 0 0; font-size:12px; color:rgba(250,246,240,0.8);">Click to rate and review our unique treats</p>
               </div>
             </div>
             <button class="btn-search-review" style="background:linear-gradient(135deg, #FFE082, #D4AF37); color:#1A0E08; border:none; padding:8px 16px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap;">Write Review →</button>
@@ -761,7 +761,7 @@ export class UIController {
     
     if (addrLabel && changeBtn) {
       if (isPickup) {
-        addrLabel.textContent = '🏪 Nayanda Halli Studio (Bengaluru 560026)';
+        addrLabel.textContent = '🏪 Nayanda Halli Studio (Bengaluru 560039)';
         changeBtn.textContent = 'Change';
       } else {
         const savedAddr = localStorage.getItem('ming_morsels_address') || '';

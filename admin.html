@@ -653,6 +653,106 @@
     </div>
   </div>
 
+  <!-- Shiprocket Quick Dispatch & Edit Modal (Bengaluru Orders) -->
+  <div id="shiprocket-quick-modal" class="auth-modal-overlay" style="display: none; z-index: 100001;">
+    <div class="auth-card" style="max-width: 560px; width: 94%; text-align: left; max-height: 88vh; overflow-y: auto; padding: 24px; border-radius: 18px; position: relative;">
+      <button onclick="closeShiprocketQuickModal()" style="position: absolute; top: 16px; right: 16px; background: rgba(61,32,0,0.06); border: none; font-size: 20px; font-weight: 700; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: var(--color-brown);">×</button>
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 1.5px solid rgba(61,32,0,0.1); padding-bottom: 12px;">
+        <span style="font-size: 28px;">🛵</span>
+        <div>
+          <h2 style="font-size: 18px; color: var(--color-brown); margin: 0;">Shiprocket Quick — Review &amp; Dispatch</h2>
+          <p style="font-size: 12px; color: var(--color-text-muted); margin: 2px 0 0;" id="srq-modal-subtitle">Order #--</p>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12px;">
+        <div>
+          <label style="font-weight:700; color:#5A3E28;">Customer Name</label>
+          <input id="srq-edit-name" type="text" style="width:100%; padding:8px 10px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="font-weight:700; color:#5A3E28;">Phone</label>
+          <input id="srq-edit-phone" type="text" style="width:100%; padding:8px 10px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box;">
+        </div>
+        <div style="grid-column:1 / -1;">
+          <label style="font-weight:700; color:#5A3E28;">Delivery Address</label>
+          <textarea id="srq-edit-address" rows="2" style="width:100%; padding:8px 10px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box; font-family:inherit;"></textarea>
+        </div>
+        <div>
+          <label style="font-weight:700; color:#5A3E28;">Pincode</label>
+          <input id="srq-edit-pincode" type="text" maxlength="6" style="width:100%; padding:8px 10px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="font-weight:700; color:#5A3E28;">Packaged Weight (grams)</label>
+          <input id="srq-edit-weight" type="number" min="50" step="10" style="width:100%; padding:8px 10px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box;">
+        </div>
+        <div style="grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <div>
+            <label style="font-weight:700; color:#5A3E28;">Length (cm)</label>
+            <input id="srq-edit-length" type="number" min="1" value="20" style="width:100%; padding:7px 9px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-weight:700; color:#5A3E28;">Breadth (cm)</label>
+            <input id="srq-edit-breadth" type="number" min="1" value="15" style="width:100%; padding:7px 9px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-weight:700; color:#5A3E28;">Height (cm)</label>
+            <input id="srq-edit-height" type="number" min="1" value="10" style="width:100%; padding:7px 9px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box;">
+          </div>
+        </div>
+        <div>
+          <label style="font-weight:700; color:#5A3E28;">Schedule Pickup Date</label>
+          <input id="srq-pickup-date" type="date" style="width:100%; padding:8px 10px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="font-weight:700; color:#5A3E28;">Pickup Time Slot</label>
+          <select id="srq-pickup-slot" style="width:100%; padding:8px 10px; border:1px solid #D5C4B3; border-radius:8px; margin-top:4px; box-sizing:border-box; background:#FFF;">
+            <option value="Immediate (~1 Hr Express)">Immediate (~1 Hr Express)</option>
+            <option value="10:00 AM - 1:00 PM">10:00 AM – 1:00 PM</option>
+            <option value="1:00 PM - 4:00 PM">1:00 PM – 4:00 PM</option>
+            <option value="4:00 PM - 7:00 PM">4:00 PM – 7:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button type="button" onclick="closeShiprocketQuickModal()" style="padding:10px 16px; border-radius:8px; border:1px solid #D5C4B3; background:#FFF; cursor:pointer; font-weight:700; color:#5A3E28;">Cancel</button>
+        <button type="button" id="btn-confirm-srq-dispatch" onclick="submitShiprocketQuickDispatch()" style="padding:10px 18px; border-radius:8px; border:none; background:#1E824C; color:#FFF; cursor:pointer; font-weight:800;">🛵 Push Order Details to Shiprocket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NimbusPost Courier Selection Modal (Outside Bengaluru Orders) -->
+  <div id="nimbus-courier-modal" class="auth-modal-overlay" style="display: none; z-index: 100000;">
+    <div class="auth-card" style="max-width: 580px; width: 94%; text-align: left; max-height: 85vh; overflow-y: auto; padding: 24px; border-radius: 18px; position: relative;">
+      <button onclick="closeNimbusCourierModal()" style="position: absolute; top: 16px; right: 16px; background: rgba(61,32,0,0.06); border: none; font-size: 20px; font-weight: 700; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: var(--color-brown);">×</button>
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 1.5px solid rgba(61,32,0,0.1); padding-bottom: 12px;">
+        <span style="font-size: 28px;">📦</span>
+        <div>
+          <h2 style="font-size: 18px; color: var(--color-brown); margin: 0;">Select NimbusPost Delivery Partner</h2>
+          <p style="font-size: 12px; color: var(--color-text-muted); margin: 2px 0 0;" id="nimbus-modal-subtitle">Order #--</p>
+        </div>
+      </div>
+      <div id="nimbus-courier-notice" style="display:none; background:#FFF3E0; border:1px solid #F39C12; color:#8E4400; font-size:12px; padding:10px 12px; border-radius:8px; margin-bottom:12px;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#FAF6F0; border:1px solid #EADCCB; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12px;">
+        <div>
+          <label style="font-weight:700; color:#5A3E28;">Schedule Pickup Date</label>
+          <input id="nimbus-pickup-date" type="date" style="width:100%; padding:7px 9px; border:1px solid #D5C4B3; border-radius:7px; margin-top:4px; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="font-weight:700; color:#5A3E28;">Pickup Time Slot</label>
+          <select id="nimbus-pickup-slot" style="width:100%; padding:7px 9px; border:1px solid #D5C4B3; border-radius:7px; margin-top:4px; box-sizing:border-box; background:#FFF;">
+            <option value="Next Available Slot">Next Available Pickup</option>
+            <option value="10:00 AM - 1:00 PM">10:00 AM – 1:00 PM</option>
+            <option value="1:00 PM - 4:00 PM">1:00 PM – 4:00 PM</option>
+            <option value="4:00 PM - 7:00 PM">4:00 PM – 7:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div id="nimbus-courier-list" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="text-align:center; padding:24px; color:var(--color-text-muted);">Loading available NimbusPost couriers...</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Full Order Details Inspection Modal -->
   <div id="admin-order-modal" class="auth-modal-overlay" style="display: none; z-index: 99999;">
     <div class="auth-card"
@@ -750,9 +850,9 @@
 
       <div class="metric-card">
         <div class="metric-info">
-          <h3>Shipway In-Transit</h3>
+          <h3>Active Shipments</h3>
           <div class="val" id="metric-shipway-count">0</div>
-          <div class="sub">Active AWB Shipments</div>
+          <div class="sub">Shiprocket Quick &amp; NimbusPost</div>
         </div>
         <div class="metric-icon-bubble">🚚</div>
       </div>
@@ -1809,13 +1909,14 @@
     }
 
     function showAdminVipMilestoneToast(alertData) {
+      const isNimbusAlert = alertData && alertData.type === 'NIMBUSPOST_COURIER_SELECT';
       const toast = document.createElement('div');
       toast.style.cssText = `
         position: fixed;
         top: 24px;
         right: 24px;
         background: #FFFFFF;
-        border: 2px solid #C8960C;
+        border: 2px solid ${isNimbusAlert ? '#E67E22' : '#C8960C'};
         box-shadow: 0 10px 40px rgba(61,32,0,0.2);
         border-radius: 16px;
         padding: 18px 22px;
@@ -1825,17 +1926,21 @@
       `;
       toast.innerHTML = `
         <div style="display: flex; align-items: start; gap: 12px;">
-          <span style="font-size: 30px;">👑</span>
+          <span style="font-size: 30px;">${isNimbusAlert ? '📦' : '👑'}</span>
           <div style="flex: 1;">
-            <h4 style="font-size: 15px; font-weight: 800; color: #8C5803; margin: 0 0 4px 0;">VIP 1,000+ Points Milestone Re-Order!</h4>
-            <p style="font-size: 13px; margin: 0 0 8px 0; color: var(--color-text-muted); line-height: 1.4;">${escapeHtml(alertData.message || 'A customer with 1000+ points placed an order!')}</p>
-            <div style="font-size: 11px; color: var(--color-gold); font-weight: 700;">★ VIP Connoisseur Milestone Achieved</div>
+            <h4 style="font-size: 15px; font-weight: 800; color: ${isNimbusAlert ? '#D35400' : '#8C5803'}; margin: 0 0 4px 0;">
+              ${escapeHtml(alertData?.title || 'VIP 1,000+ Points Milestone Re-Order!')}
+            </h4>
+            <p style="font-size: 13px; margin: 0 0 8px 0; color: var(--color-text-muted); line-height: 1.4;">${escapeHtml(alertData?.message || 'A customer with 1000+ points placed an order!')}</p>
+            ${isNimbusAlert && alertData?.order_id ? `
+              <button onclick="openNimbusCourierModal('${escapeHtml(alertData.order_id)}'); this.closest('div').parentElement.parentElement.remove();" style="background:#E67E22; color:#FFF; border:none; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer;">🚚 Select Delivery Partner</button>
+            ` : `<div style="font-size: 11px; color: var(--color-gold); font-weight: 700;">★ VIP Connoisseur Milestone Achieved</div>`}
           </div>
           <button onclick="this.closest('div').parentElement.remove()" style="background: none; border: none; color: #AAA; font-size: 18px; cursor: pointer; padding: 0 4px;">✕</button>
         </div>
       `;
       document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 12000);
+      setTimeout(() => toast.remove(), 14000);
     }
 
     function showAdminToast(message, duration = 5000) {
@@ -2018,6 +2123,17 @@
               const items = getOrderItemsArray(o);
               const itemsHtml = formatOrderItemsHTML(items);
               const isPickup = o.delivery_mode === 'pickup' || (o.shipping_address && o.shipping_address.includes('Store Pickup:')) || o.pickup_pin;
+              const pinMatch = String(o.shipping_address || '').match(/\b(\d{6})\b/);
+              const extractedPin = o.shipping_pincode || (pinMatch ? pinMatch[1] : '560039');
+              const provider = isPickup ? 'PICKUP' : (o.logistics_provider || (extractedPin.startsWith('560') ? 'SHIPROCKET_QUICK' : 'NIMBUSPOST'));
+              const isNimbus = provider === 'NIMBUSPOST';
+              const needsCourierPick = isNimbus && (o.needs_courier_selection || !o.shipway_awb || o.shipway_awb === 'SELECT-COURIER' || o.shipway_awb === 'SW-PENDING');
+              const awbDisplay = isPickup ? 'Store Handover' : (needsCourierPick ? 'Select Courier' : escapeHtml(o.shipway_awb || 'Pending'));
+              const providerBadge = isPickup
+                ? '🏪 Direct Pickup'
+                : (isNimbus
+                    ? `<span style="display:inline-block; background:#FFF3E0; color:#D35400; font-weight:700; font-size:10.5px; padding:2px 6px; border-radius:4px; margin-bottom:2px;">📦 NimbusPost</span><br/>${needsCourierPick ? '<span style="color:#E67E22; font-weight:700;">⚠️ Pick Partner</span>' : escapeHtml(o.courier_name || 'NimbusPost')}`
+                    : `<span style="display:inline-block; background:#E8F8F5; color:#117864; font-weight:700; font-size:10.5px; padding:2px 6px; border-radius:4px; margin-bottom:2px;">🛵 Shiprocket Quick</span><br/>${escapeHtml(o.courier_name || 'Bengaluru Express')}`);
 
               return `
                 <tr style="${isCancelled ? 'opacity: 0.75; background: rgba(231, 76, 60, 0.03);' : (isDelivered ? 'opacity: 0.8; background: rgba(39, 174, 96, 0.05);' : (isVipCustomer ? 'background: rgba(200, 150, 12, 0.06);' : ''))}">
@@ -2045,8 +2161,8 @@
                   : `<span class="badge-status ${o.payment_status === 'PAID' ? 'badge-paid' : 'badge-pending'}">${escapeHtml(o.payment_status || 'PENDING')}</span>`
                 }
                   </td>
-                  <td style="font-family:monospace; font-size:12px; color:var(--color-brown); font-weight:600;">${isPickup ? 'Store Handover' : escapeHtml(o.shipway_awb || 'Pending')}</td>
-                  <td style="font-size:12px;">${isPickup ? '🏪 Direct Pickup' : escapeHtml(o.courier_name || 'BlueDart Air')}</td>
+                  <td style="font-family:monospace; font-size:12px; color:var(--color-brown); font-weight:600;">${awbDisplay}</td>
+                  <td style="font-size:12px;">${providerBadge}</td>
                   <td style="white-space:nowrap;">
                     <button class="btn-action btn-details-trigger" data-order-id="${escapeHtml(o.id)}" onclick="showOrderDetailsById('${escapeHtml(o.id)}')" style="font-size:11.5px; padding:6px 10px; background:#F5EFE6; color:#3D2000; border:1px solid rgba(61,32,0,0.15); box-shadow:none;">
                       👁️ Details
@@ -2055,12 +2171,17 @@
                       <button class="btn-action btn-pickup-verify-row" data-id="${escapeHtml(o.id)}" data-pin="${escapeHtml(o.pickup_pin || '')}" style="font-size:11.5px; padding:6px 10px; margin-left:4px;">
                         🔑 Verify PIN
                       </button>
+                    ` : (isNimbus ? `
+                      <button class="btn-action btn-select-courier" data-id="${escapeHtml(o.id)}" style="margin-left:4px; background:${needsCourierPick ? '#E67E22' : 'var(--color-gold)'}; color:#FFF; font-weight:700;">${needsCourierPick ? '🚚 Select Courier' : '🔄 Change Courier'}</button>
+                      ${isDispatched && !needsCourierPick ? `
+                        <button class="btn-action btn-deliver" data-id="${escapeHtml(o.id)}" title="Order Delivered &amp; Clear from Admin" style="background:#27AE60; color:#FFF; font-size:14px; padding:6px 10px; margin-left:4px; border:none; border-radius:6px; cursor:pointer; box-shadow:0 2px 6px rgba(39,174,96,0.3); transition:all 0.2s ease;">👍</button>
+                      ` : ''}
                     ` : `
-                      <button class="btn-action btn-dispatch" data-id="${escapeHtml(o.id)}" style="margin-left:4px;">${o.shipway_awb ? 'Re-Dispatch' : '🚚 Dispatch'}</button>
+                      <button class="btn-action btn-dispatch" data-id="${escapeHtml(o.id)}" style="margin-left:4px;">${o.shipway_awb && o.shipway_awb !== 'SW-PENDING' ? 'Re-Dispatch' : '🛵 Book Quick'}</button>
                       ${isDispatched ? `
                         <button class="btn-action btn-deliver" data-id="${escapeHtml(o.id)}" title="Order Delivered &amp; Clear from Admin" style="background:#27AE60; color:#FFF; font-size:14px; padding:6px 10px; margin-left:4px; border:none; border-radius:6px; cursor:pointer; box-shadow:0 2px 6px rgba(39,174,96,0.3); transition:all 0.2s ease;">👍</button>
                       ` : ''}
-                    `) : ''}
+                    `)) : ''}
                     ${isDelivered ? `
                       <span style="font-size:11.5px; color:#27AE60; font-weight:700; margin-left:6px; display:inline-flex; align-items:center; gap:2px;">👍 Delivered</span>
                     ` : ''}
@@ -2161,42 +2282,19 @@
           // Bind all rendered delivery 👍 buttons
           tbody.querySelectorAll('.btn-deliver').forEach(bindDeliverButton);
 
-          // Bind dispatch buttons
-          tbody.querySelectorAll('.btn-dispatch').forEach(btn => {
-            btn.addEventListener('click', async () => {
+          // Bind NimbusPost Select Courier buttons
+          tbody.querySelectorAll('.btn-select-courier').forEach(btn => {
+            btn.addEventListener('click', () => {
               const orderId = btn.getAttribute('data-id');
-              btn.textContent = 'Dispatching...';
-              try {
-                const dRes = await fetch('/api/admin/dispatch', {
-                  method: 'POST',
-                  headers: getAdminHeaders(),
-                  body: JSON.stringify({ order_id: orderId, courier: 'BlueDart Express', status: 'DISPATCHED' })
-                });
-                const dData = await dRes.json();
-                if (dData.success) {
-                  btn.textContent = 'Re-Dispatch';
-                  // Dynamically reveal the 👍 button beside it
-                  let deliverBtn = btn.parentElement.querySelector(`.btn-deliver[data-id="${orderId}"]`);
-                  if (!deliverBtn) {
-                    deliverBtn = document.createElement('button');
-                    deliverBtn.className = 'btn-action btn-deliver';
-                    deliverBtn.setAttribute('data-id', orderId);
-                    deliverBtn.title = 'Order Delivered & Clear from Admin';
-                    deliverBtn.style.cssText = 'background:#27AE60; color:#FFF; font-size:14px; padding:6px 10px; margin-left:4px; border:none; border-radius:6px; cursor:pointer; box-shadow:0 2px 6px rgba(39,174,96,0.3); transition:all 0.2s ease;';
-                    deliverBtn.textContent = '👍';
-                    btn.insertAdjacentElement('afterend', deliverBtn);
-                    bindDeliverButton(deliverBtn);
-                  }
-                  alert(`✅ Shipway Fulfillment Triggered!\nAWB: ${dData.order.shipway_awb}\nCourier: ${dData.order.courier_name}`);
-                  fetchOrders();
-                } else {
-                  alert(`⚠️ ${dData.error || 'Dispatch failed'}`);
-                  btn.textContent = '🚚 Dispatch';
-                }
-              } catch (e) {
-                alert('Dispatch failed. Please check network log.');
-                btn.textContent = '🚚 Dispatch';
-              }
+              openNimbusCourierModal(orderId);
+            });
+          });
+
+          // Bind dispatch buttons (Shiprocket Quick — opens editable review & schedule modal)
+          tbody.querySelectorAll('.btn-dispatch').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const orderId = btn.getAttribute('data-id');
+              openShiprocketQuickModal(orderId);
             });
           });
 
@@ -2446,7 +2544,7 @@
           } else if (meta.combined.includes('custom_box') || meta.combined.includes('gift')) {
             giftBoxBadge = `
               <div style="margin-top:6px; background:rgba(142,68,173,0.12); border:1px solid rgba(142,68,173,0.25); border-radius:8px; padding:6px 12px; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#8E44AD; font-weight:700;">
-                🎀 <strong>Gift Box:</strong> Handcrafted Custom Gifting Box
+                🎀 <strong>Gift Box:</strong> Unique Custom Gifting Box
               </div>`;
           } else {
             giftBoxBadge = `
@@ -2628,6 +2726,218 @@
       if (modal) modal.style.display = 'none';
     }
 
+    let activeSrqOrderId = null;
+
+    window.closeShiprocketQuickModal = function() {
+      const modal = document.getElementById('shiprocket-quick-modal');
+      if (modal) modal.style.display = 'none';
+      activeSrqOrderId = null;
+    };
+
+    window.openShiprocketQuickModal = async function(orderId) {
+      const modal = document.getElementById('shiprocket-quick-modal');
+      if (!modal) return;
+      activeSrqOrderId = orderId;
+      let order = (latestLoadedOrders || []).find(o => o.id === orderId);
+      if (!order) {
+        try {
+          const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, { headers: getAdminHeaders() });
+          const data = await res.json();
+          if (data?.order) order = data.order;
+        } catch {}
+      }
+      order = order || {};
+      document.getElementById('srq-modal-subtitle').textContent = `Order #${orderId} — Edit details & schedule pickup`;
+      document.getElementById('srq-edit-name').value = order.user_name || '';
+      document.getElementById('srq-edit-phone').value = order.user_phone || '';
+      const rawAddr = order.shipping_address || '';
+      document.getElementById('srq-edit-address').value = rawAddr;
+      const pinMatch = rawAddr.match(/\b(\d{6})\b/);
+      document.getElementById('srq-edit-pincode').value = pinMatch ? pinMatch[1] : '560038';
+
+      // Estimate packaged weight from order items
+      let items = [];
+      try {
+        items = typeof order.items_json === 'string' ? JSON.parse(order.items_json) : (order.items || []);
+      } catch {}
+      let estGrams = 0;
+      for (const it of items) {
+        const q = Math.max(1, Number(it.quantity || it.qty || 1));
+        const lbl = `${it.name || ''} ${it.id || ''} ${it.packaging || ''}`.toLowerCase();
+        if (lbl.includes('dozen') || lbl.includes('12')) estGrams += 320 * q;
+        else if (lbl.includes('classic') || lbl.includes('8')) estGrams += 170 * q;
+        else if (lbl.includes('twin') || /(?:^|[^0-9])2pcs/.test(lbl) || lbl.includes('2 cookies')) estGrams += 50 * q;
+        else estGrams += 320 * q;
+      }
+      document.getElementById('srq-edit-weight').value = estGrams > 0 ? estGrams : 320;
+      document.getElementById('srq-pickup-date').value = new Date().toISOString().slice(0, 10);
+      modal.style.display = 'flex';
+    };
+
+    window.submitShiprocketQuickDispatch = async function() {
+      if (!activeSrqOrderId) return;
+      const btn = document.getElementById('btn-confirm-srq-dispatch');
+      if (btn) { btn.disabled = true; btn.textContent = 'Booking Quick...'; }
+      try {
+        const dRes = await fetch('/api/admin/dispatch', {
+          method: 'POST',
+          headers: getAdminHeaders(),
+          body: JSON.stringify({
+            order_id: activeSrqOrderId,
+            provider: 'SHIPROCKET_QUICK',
+            status: 'DISPATCHED',
+            overrides: {
+              customer_name: document.getElementById('srq-edit-name').value.trim(),
+              customer_phone: document.getElementById('srq-edit-phone').value.trim(),
+              shipping_address: document.getElementById('srq-edit-address').value.trim(),
+              pincode: document.getElementById('srq-edit-pincode').value.trim(),
+              weight_grams: Number(document.getElementById('srq-edit-weight').value || 320),
+              length: Number(document.getElementById('srq-edit-length').value || 20),
+              breadth: Number(document.getElementById('srq-edit-breadth').value || 15),
+              height: Number(document.getElementById('srq-edit-height').value || 10),
+              pickup_date: document.getElementById('srq-pickup-date').value || null,
+              pickup_slot: document.getElementById('srq-pickup-slot').value || null
+            }
+          })
+        });
+        const dData = await dRes.json();
+        if (dData.success) {
+          closeShiprocketQuickModal();
+          alert(`${dData.synced ? '🛵 Shiprocket Quick Dispatched!' : '⚠️ Saved Locally (Shiprocket API Notice)'}\nAWB: ${dData.order.shipway_awb}\nCourier: ${dData.order.courier_name}${dData.sync_warning ? '\nNote: ' + dData.sync_warning : ''}`);
+          fetchOrders();
+        } else {
+          alert(`⚠️ ${dData.error || 'Dispatch failed'}`);
+        }
+      } catch (e) {
+        alert('Dispatch failed. Please check network log.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🛵 Confirm & Book Shiprocket Quick'; }
+      }
+    };
+
+    window.closeNimbusCourierModal = function() {
+      const modal = document.getElementById('nimbus-courier-modal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.openNimbusCourierModal = async function(orderId) {
+      const modal = document.getElementById('nimbus-courier-modal');
+      const subtitle = document.getElementById('nimbus-modal-subtitle');
+      const notice = document.getElementById('nimbus-courier-notice');
+      const listEl = document.getElementById('nimbus-courier-list');
+      if (!modal || !listEl) return;
+
+      subtitle.textContent = `Order #${orderId} — NimbusPost Courier & Pickup Schedule`;
+      const npDateEl = document.getElementById('nimbus-pickup-date');
+      if (npDateEl && !npDateEl.value) npDateEl.value = new Date().toISOString().slice(0, 10);
+      notice.style.display = 'none';
+      listEl.innerHTML = '<div style="text-align:center; padding:24px; color:var(--color-text-muted);">Fetching live NimbusPost courier rates...</div>';
+      modal.style.display = 'flex';
+
+      try {
+        const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/couriers`, {
+          headers: getAdminHeaders()
+        });
+        const data = await res.json();
+        if (!data.success) {
+          listEl.innerHTML = `<div style="color:#C0392B; padding:16px;">⚠️ ${escapeHtml(data.error || 'Failed to load couriers')}</div>`;
+          return;
+        }
+        if (data.message || !data.configured) {
+          notice.style.display = 'block';
+          notice.textContent = data.message || 'NimbusPost API credentials pending. Preview couriers shown below.';
+        }
+        const couriers = data.couriers || [];
+        if (couriers.length === 0) {
+          listEl.innerHTML = '<div style="padding:16px; color:var(--color-text-muted);">No courier partners available for this pincode.</div>';
+          return;
+        }
+
+        listEl.innerHTML = `
+          <div style="background:#FFF8E6; border:1.5px dashed #C6960C; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-weight:800; color:#3D2000; font-size:13.5px;">Push Order Details Only to NimbusPost</div>
+              <div style="font-size:11.5px; color:#705840; margin-top:2px;">Verify details, pick courier partner &amp; schedule pickup directly on NimbusPost website.</div>
+            </div>
+            <button onclick="dispatchWithNimbusCourier('${escapeHtml(orderId)}', '', 'NimbusPost', 0, this)" class="btn-action" style="background:#3D2000; color:#FFF; font-weight:700; padding:8px 14px; white-space:nowrap;">
+              📤 Push Details
+            </button>
+          </div>
+        ` + couriers.map(c => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border:1.5px solid #EADCCB; border-radius:10px; background:#FFFDF9;">
+            <div>
+              <div style="font-weight:800; color:#3D2000; font-size:14px;">${escapeHtml(c.name)}</div>
+              <div style="font-size:11.5px; color:#705840; margin-top:2px;">
+                Est. Delivery: <strong>${escapeHtml(c.edd || '2-4 Days')}</strong> &nbsp;|&nbsp; Rating: ★ ${escapeHtml(String(c.rating || '4.5'))}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="font-size:16px; font-weight:800; color:#8C5803;">₹${escapeHtml(String(c.freight_charges || '--'))}</div>
+              <button onclick="dispatchWithNimbusCourier('${escapeHtml(orderId)}', '${escapeHtml(String(c.id))}', '${escapeHtml(c.name)}', ${Number(c.freight_charges || 0)}, this)" class="btn-action" style="background:#E67E22; color:#FFF; font-weight:700; padding:8px 14px;">
+                Select &amp; Book
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = '<div style="color:#C0392B; padding:16px;">Network error fetching NimbusPost couriers.</div>';
+      }
+    };
+
+    window.dispatchWithNimbusCourier = async function(orderId, courierId, courierName, rate, btnEl) {
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Booking...';
+      }
+      try {
+        const pickupDate = document.getElementById('nimbus-pickup-date')?.value || null;
+        const pickupSlot = document.getElementById('nimbus-pickup-slot')?.value || null;
+        const res = await fetch('/api/admin/dispatch', {
+          method: 'POST',
+          headers: getAdminHeaders(),
+          body: JSON.stringify({
+            order_id: orderId,
+            provider: 'NIMBUSPOST',
+            courier_id: courierId,
+            courier: courierName,
+            courier_rate: rate,
+            status: 'DISPATCHED',
+            overrides: {
+              pickup_date: pickupDate,
+              pickup_slot: pickupSlot
+            }
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeNimbusCourierModal();
+          const msg = data.synced
+            ? `📦 NimbusPost Dispatched via ${data.order.courier_name} (AWB: ${data.order.shipway_awb})`
+            : `⚠️ Saved ${data.order.courier_name} locally (${data.sync_warning || 'Add NimbusPost keys in .env for live AWB'})`;
+          showAdminToast(msg, 7000);
+          fetchOrders();
+        } else {
+          alert(`⚠️ ${data.error || 'NimbusPost booking failed'}`);
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = 'Select & Book';
+          }
+        }
+      } catch (err) {
+        alert('Network error booking NimbusPost shipment.');
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Select & Book';
+        }
+      }
+    };
+
+    document.getElementById('nimbus-courier-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'nimbus-courier-modal') {
+        closeNimbusCourierModal();
+      }
+    });
+
     // Modal click-outside & Escape key listeners
     document.getElementById('admin-order-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'admin-order-modal') {
@@ -2636,7 +2946,10 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeOrderDetailsModal();
+      if (e.key === 'Escape') {
+        closeOrderDetailsModal();
+        closeNimbusCourierModal();
+      }
     });
 
     // Delegated click listener for all details buttons and order ID cells

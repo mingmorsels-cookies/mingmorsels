@@ -42,7 +42,7 @@ export const PRODUCT_CATALOG = {
     unit: 'box (12 pcs)',
     stock: 60,
     rating: 5.0,
-    description: 'Large Dozen Delights box containing 12 freshly baked roasted almond cookies (300g).'
+    description: 'Large Dozen Delights box containing 12 freshly baked roasted almond cookies (310g).'
   },
   'rose': {
     id: 'rose',
@@ -82,7 +82,7 @@ export const PRODUCT_CATALOG = {
     unit: 'box (12 pcs)',
     stock: 60,
     rating: 5.0,
-    description: 'Large Dozen Delights box containing 12 freshly baked rose petal cookies (300g).'
+    description: 'Large Dozen Delights box containing 12 freshly baked rose petal cookies (310g).'
   },
   'oatsnuts': {
     id: 'oatsnuts',
@@ -122,7 +122,7 @@ export const PRODUCT_CATALOG = {
     unit: 'box (12 pcs)',
     stock: 60,
     rating: 5.0,
-    description: 'Large Dozen Delights box containing 12 freshly baked oats & nuts cookies (300g).'
+    description: 'Large Dozen Delights box containing 12 freshly baked oats & nuts cookies (310g).'
   },
   'orange': {
     id: 'orange',
@@ -200,7 +200,7 @@ export const PRODUCT_CATALOG = {
     available: false,
     unavailable: true,
     rating: 5.0,
-    description: 'Large Dozen Delights box containing 12 freshly baked roasted walnut cookies (300g). (Currently Unavailable)'
+    description: 'Large Dozen Delights box containing 12 freshly baked roasted walnut cookies (310g). (Currently Unavailable)'
   },
   'walnut_sf': {
     id: 'walnut_sf',
@@ -248,7 +248,7 @@ export const PRODUCT_CATALOG = {
     available: false,
     unavailable: true,
     rating: 5.0,
-    description: 'Large Dozen Delights box containing 12 freshly baked sugar-free walnut cookies (300g). (Currently Unavailable)'
+    description: 'Large Dozen Delights box containing 12 freshly baked sugar-free walnut cookies (310g). (Currently Unavailable)'
   },
 
   // Artisanal Muffins
@@ -258,9 +258,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 40,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.8,
-    description: 'Fluffy whole-grain muffin crowned with homemade fresh strawberry compote.'
+    description: 'Fluffy whole-grain muffin crowned with homemade fresh strawberry compote. (Currently Unavailable)'
   },
   'strawberry_single': {
     id: 'strawberry_single',
@@ -268,9 +270,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 40,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.8,
-    description: 'Freshly baked delicious single strawberry muffin.'
+    description: 'Freshly baked delicious single strawberry muffin. (Currently Unavailable)'
   },
   'pinacolada': {
     id: 'pinacolada',
@@ -278,9 +282,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 45,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.8,
-    description: 'Tropical pineapple tidbits and toasted coconut flakes in moist butter sponge.'
+    description: 'Tropical pineapple tidbits and toasted coconut flakes in moist butter sponge. (Currently Unavailable)'
   },
   'pinacolada_single': {
     id: 'pinacolada_single',
@@ -288,9 +294,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 45,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.8,
-    description: 'Freshly baked delicious single pinacolada muffin.'
+    description: 'Freshly baked delicious single pinacolada muffin. (Currently Unavailable)'
   },
   'pineapple': {
     id: 'pineapple',
@@ -298,9 +306,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 45,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.7,
-    description: 'Juicy roasted golden pineapple morsels drizzled with warm brown sugar butter glaze.'
+    description: 'Juicy roasted golden pineapple morsels drizzled with warm brown sugar butter glaze. (Currently Unavailable)'
   },
   'pineapple_single': {
     id: 'pineapple_single',
@@ -308,9 +318,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 45,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.7,
-    description: 'Freshly baked delicious single pineapple muffin.'
+    description: 'Freshly baked delicious single pineapple muffin. (Currently Unavailable)'
   },
   'butterscotch': {
     id: 'butterscotch',
@@ -318,9 +330,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 55,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.9,
-    description: 'Artisanal crunchy butterscotch toffee and praline chunks folded in velvety caramel crumb.'
+    description: 'Artisanal crunchy butterscotch toffee and praline chunks folded in velvety caramel crumb. (Currently Unavailable)'
   },
   'butterscotch_single': {
     id: 'butterscotch_single',
@@ -328,9 +342,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 55,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.9,
-    description: 'Freshly baked delicious single butterscotch muffin.'
+    description: 'Freshly baked delicious single butterscotch muffin. (Currently Unavailable)'
   },
   'choco': {
     id: 'choco',
@@ -338,9 +354,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 90,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 5.0,
-    description: 'Rich dark cocoa sponge loaded with molten dark chocolate chips.'
+    description: 'Rich dark cocoa sponge loaded with molten dark chocolate chips. (Currently Unavailable)'
   },
   'choco_single': {
     id: 'choco_single',
@@ -348,9 +366,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 90,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 5.0,
-    description: 'Freshly baked delicious single chocochip muffin.'
+    description: 'Freshly baked delicious single chocochip muffin. (Currently Unavailable)'
   },
   'chocochip': {
     id: 'chocochip',
@@ -358,9 +378,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 90,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 5.0,
-    description: 'Rich dark cocoa sponge loaded with molten dark chocolate chips.'
+    description: 'Rich dark cocoa sponge loaded with molten dark chocolate chips. (Currently Unavailable)'
   },
   'chocochip_single': {
     id: 'chocochip_single',
@@ -368,9 +390,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 90,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 5.0,
-    description: 'Freshly baked delicious single chocochip muffin.'
+    description: 'Freshly baked delicious single chocochip muffin. (Currently Unavailable)'
   },
   'blackcurrant': {
     id: 'blackcurrant',
@@ -378,9 +402,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 50,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.85,
-    description: 'Whole wheat muffin bursting with tangy black currants and vanilla flavour.'
+    description: 'Whole wheat muffin bursting with tangy black currants and vanilla flavour. (Currently Unavailable)'
   },
   'blackcurrant_single': {
     id: 'blackcurrant_single',
@@ -388,9 +414,11 @@ export const PRODUCT_CATALOG = {
     category: 'muffin',
     price: 45,
     unit: '1 Muffin',
-    stock: 50,
+    stock: 0,
+    available: false,
+    unavailable: true,
     rating: 4.85,
-    description: 'Freshly baked delicious single blackcurrant muffin.'
+    description: 'Freshly baked delicious single blackcurrant muffin. (Currently Unavailable)'
   },
 
   // Custom Gift Box Base Tiers

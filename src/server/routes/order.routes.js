@@ -25,7 +25,8 @@ import {
   releaseStockHold,
   saveAbandonedCart,
   isPaymentAlreadyProcessed,
-  saveAdminNotification
+  saveAdminNotification,
+  updateOrderShipmentInfo
 } from '../../../db.js';
 
 const router = Router();
@@ -171,8 +172,41 @@ const handleCreateOrder = async (req, res) => {
       });
     }
 
-    // Server-Side Recalculation (Authoritative with Tiered Destination Shipping)
-    const calculation = PriceCalculator.calculateOrderSummary(items, coupon_code, shipping_address);
+    // Detect Store Self-Pickup Mode & Generate 4-digit Verification PIN
+    const isPickupOrder = req.body.delivery_mode === 'pickup' 
+      || String(shipping_address || '').includes('Store Pickup:') 
+      || String(shipping_address || '').toLowerCase().includes('pickup');
+    const pickupPin = isPickupOrder ? String(Math.floor(1000 + Math.random() * 9000)) : null;
+
+    // Pre-calculate item subtotal so live shipping quote receives accurate order value
+    const preCalc = PriceCalculator.calculateOrderSummary(
+      items,
+      coupon_code,
+      isPickupOrder ? { delivery_mode: 'pickup', address: shipping_address } : shipping_address
+    );
+
+    // Fetch live Shiprocket Quick / NimbusPost rate & ETA for this order
+    let liveQuote = null;
+    let chosenProvider = isPickupOrder ? 'PICKUP' : 'NIMBUSPOST';
+    const requestedSpeed = String(req.body.shipping_speed || '').toLowerCase();
+
+    if (!isPickupOrder) {
+      const pinMatch = String(shipping_address || '').match(/\b(\d{6})\b/);
+      const destPin = pinMatch ? pinMatch[1] : '560039';
+      const { weightKg } = logisticsService.calculateOrderWeight(items);
+      // Outside Bengaluru: ALWAYS NimbusPost (no choice). Inside Bengaluru: customer choice ('standard' = NimbusPost, 'express' = Shiprocket Quick)
+      if (destPin.startsWith('560')) {
+        chosenProvider = requestedSpeed === 'standard' ? 'NIMBUSPOST' : 'SHIPROCKET_QUICK';
+      } else {
+        chosenProvider = 'NIMBUSPOST';
+      }
+      liveQuote = await logisticsService.getLiveShippingQuote(destPin, weightKg, preCalc.subtotal, chosenProvider);
+    }
+
+    // Server-Side Recalculation (Authoritative with Live Shiprocket Quick / NimbusPost Rate)
+    const calculation = liveQuote
+      ? PriceCalculator.calculateOrderSummary(items, coupon_code, shipping_address, { liveDeliveryFee: liveQuote.deliveryFee })
+      : preCalc;
 
     const orderId = receipt || generateSecureOrderId();
 
@@ -195,13 +229,7 @@ const handleCreateOrder = async (req, res) => {
       }
     });
 
-    // Detect Store Self-Pickup Mode & Generate 4-digit Verification PIN
-    const isPickupOrder = req.body.delivery_mode === 'pickup' 
-      || String(shipping_address || '').includes('Store Pickup:') 
-      || String(shipping_address || '').toLowerCase().includes('pickup')
-      || String(shipping_address || '').toLowerCase().includes('nayandahalli')
-      || String(shipping_address || '').toLowerCase().includes('indiranagar');
-    const pickupPin = isPickupOrder ? String(Math.floor(1000 + Math.random() * 9000)) : null;
+    const detectedProvider = isPickupOrder ? 'PICKUP' : chosenProvider;
 
     // Store Order Record in Database as DRAFT_UNPAID until payment succeeds
     const newOrder = await createOrderRecord({
@@ -217,6 +245,10 @@ const handleCreateOrder = async (req, res) => {
       delivery_fee: calculation.deliveryFee,
       delivery_mode: isPickupOrder ? 'pickup' : 'courier',
       pickup_pin: pickupPin,
+      logistics_provider: detectedProvider,
+      needs_courier_selection: detectedProvider === 'NIMBUSPOST',
+      shipping_speed: isPickupOrder ? 'pickup' : (detectedProvider === 'SHIPROCKET_QUICK' ? 'express' : 'standard'),
+      estimated_delivery: isPickupOrder ? 'Ready in 2–3 hrs (Store Pickup)' : (liveQuote?.etdDate || '2–4 Business Days'),
       payment_method: 'Prepaid (Razorpay)',
       payment_status: 'DRAFT_UNPAID', // Unpaid draft until customer successfully completes payment
       razorpay_order_id: rzpOrderId,
@@ -360,18 +392,44 @@ const handleVerifyPayment = async (req, res) => {
         console.warn('Reward points calculation warning:', ptsErr);
       }
 
-      // Non-blocking async background tasks (Shipway & Email/SMS dispatch)
+      const routedProvider = logisticsService.detectRoutingProvider(updatedOrder);
+      updatedOrder.logistics_provider = routedProvider;
+      updatedOrder.needs_courier_selection = routedProvider === 'NIMBUSPOST';
+
+      // Non-blocking async background tasks (Shiprocket Quick / NimbusPost & Email/SMS dispatch)
       (async () => {
         try {
-          const shipment = await logisticsService.pushOrderToShipway(updatedOrder);
+          const shipment = await logisticsService.processNewPaidOrder(updatedOrder);
           if (shipment) {
-            updatedOrder.shipway_awb = shipment.shipway_awb;
-            updatedOrder.courier_name = shipment.courier_name;
-            updatedOrder.tracking_url = shipment.tracking_url;
-            updatedOrder.delivery_status = shipment.status;
+            const persisted = await updateOrderShipmentInfo(updatedOrder.id, {
+              awb: shipment.shipway_awb,
+              courier: shipment.courier_name,
+              trackingUrl: shipment.tracking_url,
+              delivery_status: shipment.status,
+              logistics_provider: shipment.logistics_provider,
+              needs_courier_selection: shipment.needs_courier_selection,
+              shiprocket_order_id: shipment.shiprocket_order_id,
+              shiprocket_shipment_id: shipment.shiprocket_shipment_id
+            });
+            if (persisted) {
+              Object.assign(updatedOrder, persisted);
+              eventStreamService.broadcastOrderUpdate(persisted);
+            }
+            if (shipment.needs_courier_selection) {
+              const isBlrPin = /\b560\d{3}\b/.test(String(updatedOrder.shipping_address || ''));
+              const nimbusAlert = {
+                type: 'NIMBUSPOST_COURIER_SELECT',
+                title: isBlrPin ? '📦 Bengaluru Standard (NimbusPost) — Select Courier!' : '📦 Outside Bengaluru Order — Select NimbusPost Courier!',
+                message: `Order #${updatedOrder.id} (${updatedOrder.user_name || 'Customer'}) is routed via NimbusPost. Please open Admin Portal and select your preferred NimbusPost courier partner (Shadowfax, Amazon Shipping, Delhivery, etc.).`,
+                order_id: updatedOrder.id,
+                created_at: new Date().toISOString()
+              };
+              await saveAdminNotification(nimbusAlert);
+              eventStreamService.broadcastVipAlert(nimbusAlert);
+            }
           }
         } catch (shipErr) {
-          console.error('Shipway push warning:', shipErr);
+          console.error('Logistics routing warning:', shipErr);
         }
 
         try {
@@ -424,7 +482,32 @@ router.post('/payment/webhook', async (req, res) => {
       if (rzpOrderId) {
         const order = await markOrderPaid(rzpOrderId, paymentId);
         if (order) {
-          const shipment = await logisticsService.pushOrderToShipway(order);
+          const shipment = await logisticsService.processNewPaidOrder(order);
+          if (shipment) {
+            await updateOrderShipmentInfo(order.id, {
+              awb: shipment.shipway_awb,
+              courier: shipment.courier_name,
+              trackingUrl: shipment.tracking_url,
+              delivery_status: shipment.status,
+              logistics_provider: shipment.logistics_provider,
+              needs_courier_selection: shipment.needs_courier_selection,
+              shiprocket_order_id: shipment.shiprocket_order_id,
+              shiprocket_shipment_id: shipment.shiprocket_shipment_id
+            });
+            order.logistics_provider = shipment.logistics_provider;
+            order.needs_courier_selection = shipment.needs_courier_selection;
+            if (shipment.needs_courier_selection) {
+              const nimbusAlert = {
+                type: 'NIMBUSPOST_COURIER_SELECT',
+                title: '📦 Outside Bengaluru Order — Select NimbusPost Courier!',
+                message: `Order #${order.id} is outside Bengaluru. Please select a NimbusPost courier partner in Admin Portal.`,
+                order_id: order.id,
+                created_at: new Date().toISOString()
+              };
+              await saveAdminNotification(nimbusAlert);
+              eventStreamService.broadcastVipAlert(nimbusAlert);
+            }
+          }
           await notificationService.sendOrderConfirmationEmail(order);
           await notificationService.sendAdminNewOrderAlert(order);
           notificationService.sendOrderConfirmationSMS(order);
@@ -495,11 +578,13 @@ router.get('/shipping/track', async (req, res) => {
     res.json({ 
       success: true, 
       order_id: order.id,
-      awb: order.shipway_awb || trackingData.awb || 'SW-PENDING',
-      courier: order.courier_name || trackingData.courier || 'BlueDart Express (Shipway Partner)',
+      awb: (order.needs_courier_selection || order.shipway_awb === 'SELECT-COURIER') ? 'Assigning Courier Partner' : (order.shipway_awb || trackingData.awb || 'PENDING'),
+      courier: (order.needs_courier_selection || order.shipway_awb === 'SELECT-COURIER') ? 'NimbusPost (Selecting Best Partner)' : (order.courier_name || trackingData.courier || 'Ming Morsels Express'),
+      logistics_provider: trackingData.logisticsProvider,
+      needs_courier_selection: Boolean(order.needs_courier_selection),
       delivery_status: order.delivery_status || trackingData.status || 'BAKING',
       payment_status: order.payment_status || 'PAID',
-      estimated_delivery: new Date(Date.now() + 2 * 86400000).toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' }),
+      estimated_delivery: order.estimated_delivery || (trackingData.logisticsProvider === 'SHIPROCKET_QUICK' ? 'Today (45–90 mins via Shiprocket Quick)' : '2–4 Business Days (via NimbusPost)'),
       shipping_address: isVerifiedOwner ? order.shipping_address : maskAddress(order.shipping_address),
       delivery_mode: order.delivery_mode,
       pickup_pin: isVerifiedOwner ? order.pickup_pin : (order.pickup_pin ? '••••' : null),

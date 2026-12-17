@@ -10,6 +10,7 @@ import { auditLogger } from '../services/AuditLogger.js';
 import { logisticsService } from '../services/LogisticsService.js';
 import { paymentService } from '../services/PaymentService.js';
 import { notificationService } from '../services/NotificationService.js';
+import { whatsAppService } from '../services/WhatsAppService.js';
 import { eventStreamService } from '../services/EventStreamService.js';
 import { 
   getAllOrders, 
@@ -321,11 +322,37 @@ router.get('/admin/orders/stream', (req, res) => {
 });
 
 /**
- * Admin Dispatch / Shipway Consignment Push
+ * Fetch available NimbusPost courier partners & rates for an order
+ */
+router.get('/admin/orders/:id/couriers', verifyAdminAuth, async (req, res) => {
+  try {
+    const order = await getOrderRecord(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order record not found.' });
+    }
+    const provider = logisticsService.detectRoutingProvider(order);
+    const serviceability = await logisticsService.getNimbusServiceability(order);
+    res.json({
+      success: true,
+      order_id: order.id,
+      provider,
+      pincode: logisticsService.extractPincode(order),
+      configured: serviceability.configured,
+      message: serviceability.message || null,
+      couriers: serviceability.couriers || []
+    });
+  } catch (error) {
+    console.error('Fetch Couriers Error:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch courier options.' });
+  }
+});
+
+/**
+ * Admin Dispatch (Shiprocket Quick for Bengaluru / Selected NimbusPost Courier for Outside Bengaluru)
  */
 const handleAdminDispatch = async (req, res) => {
   try {
-    const { order_id, courier, status } = req.body;
+    const { order_id, courier, courier_id, provider, status, courier_rate, overrides } = req.body;
     if (!order_id) {
       return res.status(400).json({ success: false, error: 'order_id is required' });
     }
@@ -335,17 +362,33 @@ const handleAdminDispatch = async (req, res) => {
       return res.status(404).json({ success: false, error: 'Order record not found.' });
     }
 
-    const shipment = await logisticsService.pushOrderToShipway(order);
-    const updated = await updateOrderShipmentInfo(order.id, {
-      awb: shipment?.shipway_awb || `SW${Date.now().toString().slice(-8)}`,
-      courier: courier || shipment?.courier_name || 'BlueDart Express (Priority)',
-      status: status || 'DISPATCHED',
-      trackingUrl: shipment?.tracking_url || `https://shipway.in/track/${order.id}`
+    const chosenProvider = provider || logisticsService.detectRoutingProvider(order);
+    const shipment = await logisticsService.dispatchOrder(order, {
+      provider: chosenProvider,
+      courier_id,
+      courier,
+      overrides: overrides && typeof overrides === 'object' ? overrides : {}
     });
 
-    // Broadcast update via SSE
+    const updated = await updateOrderShipmentInfo(order.id, {
+      awb: shipment?.shipway_awb || `MM${Date.now().toString().slice(-8)}`,
+      courier: shipment?.courier_name || courier || (chosenProvider === 'NIMBUSPOST' ? 'NimbusPost Courier' : 'Shiprocket Quick'),
+      courier_id: shipment?.courier_id || courier_id || null,
+      courier_rate: courier_rate || null,
+      status: status || shipment?.status || 'DISPATCHED',
+      trackingUrl: shipment?.tracking_url || `https://www.mingmorsels.com/track-order.html?order_id=${order.id}`,
+      logistics_provider: shipment?.logistics_provider || chosenProvider,
+      needs_courier_selection: false,
+      shiprocket_order_id: shipment?.shiprocket_order_id || undefined,
+      shiprocket_shipment_id: shipment?.shiprocket_shipment_id || undefined,
+      nimbuspost_shipment_id: shipment?.nimbuspost_shipment_id || undefined
+    });
+
+    // Broadcast update via SSE & notify customer with live AWB/tracking
     if (updated) {
       eventStreamService.broadcastOrderUpdate(updated);
+      notificationService.sendOrderDispatchedEmail(updated).catch(e => console.warn('[Dispatch Email err]', e.message));
+      whatsAppService.sendDispatchNotification(updated, updated.user_phone).catch(e => console.warn('[WhatsApp err]', e.message));
     }
 
     await auditLogger.logAdminAction({
@@ -353,12 +396,19 @@ const handleAdminDispatch = async (req, res) => {
       action: 'ORDER_DISPATCHED',
       targetId: order.id,
       ip: req.ip,
-      details: { awb: updated.shipway_awb, courier: updated.courier_name, status: updated.delivery_status }
+      details: {
+        provider: updated.logistics_provider,
+        awb: updated.shipway_awb,
+        courier: updated.courier_name,
+        status: updated.delivery_status
+      }
     });
 
     res.json({
       success: true,
-      message: 'Fulfillment and consignment dispatch updated successfully.',
+      synced: Boolean(shipment?.synced),
+      sync_warning: shipment?.sync_warning || null,
+      message: `${updated.logistics_provider === 'NIMBUSPOST' ? 'NimbusPost' : 'Shiprocket Quick'} dispatch updated${shipment?.synced ? '' : ' (local fallback — check API credentials/wallet)'}.`,
       order: updated
     });
   } catch (error) {
@@ -369,6 +419,38 @@ const handleAdminDispatch = async (req, res) => {
 
 router.post('/admin/dispatch', verifyAdminAuth, handleAdminDispatch);
 router.post('/dispatch', verifyAdminAuth, handleAdminDispatch);
+
+/**
+ * Webhook receiver for Shiprocket Quick & NimbusPost live tracking updates
+ */
+router.post('/webhooks/logistics', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const orderId = body.order_id || body.order_number || body.sr_order_id;
+    const rawStatus = String(body.current_status || body.status || '').toUpperCase();
+
+    if (orderId && rawStatus) {
+      let mappedStatus = null;
+      if (rawStatus.includes('DELIVERED')) mappedStatus = 'DELIVERED';
+      else if (rawStatus.includes('TRANSIT') || rawStatus.includes('OUT FOR') || rawStatus.includes('PICKED')) mappedStatus = 'IN_TRANSIT';
+      else if (rawStatus.includes('CANCEL')) mappedStatus = 'CANCELLED';
+
+      if (mappedStatus) {
+        const updated = await updateOrderShipmentInfo(String(orderId), {
+          delivery_status: mappedStatus,
+          awb: body.awb || body.awb_number || undefined
+        });
+        if (updated) {
+          eventStreamService.broadcastOrderUpdate(updated);
+        }
+      }
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.warn('Logistics webhook notice:', err.message);
+    res.json({ success: true });
+  }
+});
 
 /**
  * Admin Mark Order Delivered & Clear from Admin Portal

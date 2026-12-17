@@ -32,7 +32,7 @@
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${nutRows}</div>
             <div style="margin-bottom:14px">${tags}</div>
             <div style="border-top:1px solid #E8D5B0;padding-top:12px;display:flex;align-items:center;justify-content:space-between">
-                <div style="font-family:Georgia,serif;font-size:13px;color:#6B3A0F;font-style:italic">mingmorsels · Natural · Handcrafted</div>
+                <div style="font-family:Georgia,serif;font-size:13px;color:#6B3A0F;font-style:italic">mingmorsels · Natural · Unique</div>
                 <div style="font-size:11px;color:#8B6840">wa.me/918884102020</div>
             </div>
         </div>
@@ -3193,7 +3193,7 @@
             Ming <em>Morsels</em>
         </div>
 
-        <div class="hero-sub">Natural · Handcrafted · Wholesome</div>
+        <div class="hero-sub">Natural · Unique · Wholesome</div>
         <div class="morsels-tabs">
             <button class="morsels-tab-btn active" id="tabChatBtn" onclick="switchTab('chat')">💬 Atelier Chat</button>
             <button class="morsels-tab-btn" id="tabBoutiqueBtn" onclick="switchTab('boutique')">🛍️ Cookie
@@ -4672,12 +4672,12 @@
 
         function shareQVCardSocial(platform) {
             const c = COOKIES[currentQVKey];
-            const desc = `${c.emoji} ${c.name} by mingmorsels — wholesome, natural, handcrafted!`;
+            const desc = `${c.emoji} ${c.name} by mingmorsels — wholesome, natural, unique!`;
             const link = "https://wa.me/918884102020";
             let url = "";
             if (platform === 'whatsapp') url = `https://wa.me/918884102020?text=Check%20out%20these%20delicious%20${c.name}!%20${desc}`;
             else if (platform === 'sms') url = `sms:?body=Check%20out%20these%20delicious%20${c.name}!%20${desc}%20Order%3A%20${link}`;
-            else if (platform === 'email') url = `mailto:?subject=Delicious%20Cookies%20-%20${c.name}&body=Hey!%20Check%20out%20these%20natural%20handcrafted%20cookies%20from%20Ming%20Morsels%3A%20${c.name}.%0A%0ADescription%3A%20${c.review}%0A%0AOrder%20link%3A%20${link}`;
+            else if (platform === 'email') url = `mailto:?subject=Delicious%20Cookies%20-%20${c.name}&body=Hey!%20Check%20out%20these%20natural%20unique%20cookies%20from%20Ming%20Morsels%3A%20${c.name}.%0A%0ADescription%3A%20${c.review}%0A%0AOrder%20link%3A%20${link}`;
             else if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=Loving%20these%20natural%20${c.name}%20from%20%40MingMorsels!%20Wholesome%20perfection.%20🍪%20Order%3A%20${link}`;
             if (url) window.open(url, '_blank');
         }

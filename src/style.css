@@ -140,6 +140,7 @@ body.luxury-dark-page {
   justify-content: center;
   gap: 12px;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .header-right-col {
@@ -1838,7 +1839,7 @@ body.luxury-dark-page {
   width: 65px;
   height: 65px;
   border-radius: 48% 52% 51% 49% / 50% 48% 52% 50%;
-  /* Organic irregular handcrafted cookie shape */
+  /* Organic irregular unique cookie shape */
   background: radial-gradient(circle at 35% 35%, #FFE3BA 0%, #C8960C 60%, #4D2600 100%);
   border: 2px solid rgba(61, 32, 0, 0.35);
   color: #FFFFFF;

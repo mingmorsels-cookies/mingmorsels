@@ -321,7 +321,8 @@ export class InvoiceService {
         <h4>Payment & Fulfillment:</h4>
         Payment Method: Razorpay Secure<br>
         Payment ID: ${escapeHtml(order.payment_id || 'RZP_' + order.id)}<br>
-        AWB / Courier: ${escapeHtml(order.shipway_awb || 'SW-LOCAL')} (${escapeHtml(order.courier_name || 'BlueDart Express')})<br>
+        AWB / Courier: ${escapeHtml(order.shipway_awb || 'MM-LOCAL')} (${escapeHtml(order.courier_name || (order.logistics_provider === 'NIMBUSPOST' ? 'NimbusPost' : 'Shiprocket Quick'))})<br>
+        Delivery Speed: ${order.logistics_provider === 'PICKUP' ? 'Store Self-Pickup' : (order.logistics_provider === 'NIMBUSPOST' ? 'Standard Courier (NimbusPost)' : 'Express ~1 Hr (Shiprocket Quick)')}${order.estimated_delivery ? ` · Est: ${escapeHtml(order.estimated_delivery)}` : ''}<br>
         Delivery Status: ${escapeHtml(order.delivery_status || 'BAKING')}
       </div>
     </div>
@@ -374,7 +375,7 @@ export class InvoiceService {
 
     <div class="footer-note">
       This is a computer-generated GST tax invoice. No signature is required.<br>
-      Thank you for indulging in handcrafted confectionery by mingmorsels Artisanal Bangalore.
+      Thank you for indulging in unique confectionery by mingmorsels Artisanal Bangalore.
     </div>
   </div>
 </body>

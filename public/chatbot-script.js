@@ -78,7 +78,7 @@
 
         const TRANSLATIONS = {
             en: { 
-                welcome: `Welcome to <strong>mingmorsels</strong> — where handcrafted luxury meets pure, wholesome baking! 🍪✨<br><br>I'm your personal <strong>Cookie Sommelier</strong>. I'm here to help you discover our artisan cookies and soft-baked muffins made with 100% pure cow butter and natural plant-derived Stevia — completely free from palm oil, zero margarine, and zero artificial preservatives.<br><br><em>Ask me for flavour recommendations, ingredients, custom gift boxes, or pick a mood above to match your vibe!</em>`, 
+                welcome: `Welcome to <strong>mingmorsels</strong> — where unique luxury meets pure, wholesome baking! 🍪✨<br><br>I'm your personal <strong>Cookie Sommelier</strong>. I'm here to help you discover our artisan cookies and soft-baked muffins made with 100% pure cow butter and natural plant-derived Stevia — completely free from palm oil, zero margarine, and zero artificial preservatives.<br><br><em>Ask me for flavour recommendations, ingredients, custom gift boxes, or pick a mood above to match your vibe!</em>`, 
                 placeholder: "Ask about flavours, ingredients, box sizes, nutrition...", 
                 moodLabel: "How are you feeling today? Let our Sommelier suggest the perfect cookie ✦", 
                 footer: "✦ 100% Pure Butter · Zero Palm Oil · Zero Margarine · Plant Stevia ✦", 
@@ -92,7 +92,7 @@
         };
 
         const BOT_RESPONSES = {
-            all: { en: "Here is our complete handcrafted collection — <strong>6 Signature Artisan Cookies &amp; 5 Soft-Baked Muffins</strong>, baked fresh with 100% natural ingredients and gourmet flair:<br><br>🌰 <strong>Almond Rich Cookie</strong> — Slow-roasted whole almonds in buttery golden dough<br>🌹 <strong>Rose Petal Cookie</strong> — Fragrant dried rose petals with soothing cardamom<br>🌾 <strong>Oats Nuts Cookie</strong> — Wholesome rolled oats, walnuts, and seeds for natural sustained energy<br>🍊 <strong>Orange Peel Cookie</strong> — Zesty citrus refreshment paired with warm cinnamon<br>🧠 <strong>Walnut Cookies</strong> — Rich, buttery crunch packed with neuro-protective omega-3s<br>🍃 <strong>Sugarfree Walnut Cookies</strong> — 100% Sugar-free, guilt-free, sweetened with natural Stevia<br>🍓 <strong>Strawberry Muffin</strong> — Real farm strawberry coulis in a tender butter crumb<br>🍍 <strong>Pinacolada Muffin</strong> — Tropical pineapple tidbits &amp; toasted coconut flakes<br>🧈 <strong>Butterscotch Muffin</strong> — Warm caramelized brown butter with crunchy toffee drops and butterscotch praline<br>🍫 <strong>Chocochip Muffin</strong> — Decadent single-origin dark cocoa with melting chips<br>🫐 <strong>Blackcurrant Muffin</strong> — Whole wheat atta muffin bursting with antioxidant-rich currants<br><br>Tap any flavour card below to pick your box size and add to cart! ✨" },
+            all: { en: "Here is our complete unique collection — <strong>6 Signature Artisan Cookies &amp; 5 Soft-Baked Muffins</strong>, baked fresh with 100% natural ingredients and gourmet flair:<br><br>🌰 <strong>Almond Rich Cookie</strong> — Slow-roasted whole almonds in buttery golden dough<br>🌹 <strong>Rose Petal Cookie</strong> — Fragrant dried rose petals with soothing cardamom<br>🌾 <strong>Oats Nuts Cookie</strong> — Wholesome rolled oats, walnuts, and seeds for natural sustained energy<br>🍊 <strong>Orange Peel Cookie</strong> — Zesty citrus refreshment paired with warm cinnamon<br>🧠 <strong>Walnut Cookies</strong> — Rich, buttery crunch packed with neuro-protective omega-3s<br>🍃 <strong>Sugarfree Walnut Cookies</strong> — 100% Sugar-free, guilt-free, sweetened with natural Stevia<br>🍓 <strong>Strawberry Muffin</strong> — Real farm strawberry coulis in a tender butter crumb<br>🍍 <strong>Pinacolada Muffin</strong> — Tropical pineapple tidbits &amp; toasted coconut flakes<br>🧈 <strong>Butterscotch Muffin</strong> — Warm caramelized brown butter with crunchy toffee drops and butterscotch praline<br>🍫 <strong>Chocochip Muffin</strong> — Decadent single-origin dark cocoa with melting chips<br>🫐 <strong>Blackcurrant Muffin</strong> — Whole wheat atta muffin bursting with antioxidant-rich currants<br><br>Tap any flavour card below to pick your box size and add to cart! ✨" },
             natural: { en: "At <strong>mingmorsels</strong>, we take purity and gourmet taste seriously:<br><br>✅ <strong>Zero Palm Oil</strong> — Baked only with 100% pure pasture butter, never palm oil or hydrogenated fats<br>✅ <strong>Zero Margarine</strong> — Clean, fresh baking with no margarine spreads<br>✅ <strong>No Harmful Oils</strong> — Absolutely no refined seed oils<br>✅ <strong>Natural Plant Stevia</strong> — Clean sweetness with zero sugar spikes<br>✅ <strong>Real Artisan Ingredients</strong> — Real dried rose petals, roasted nuts, and whole spices 🌿" },
             hello: { en: "Hello and welcome to <strong>mingmorsels</strong>! 🍪✨<br><br>We craft 6 Signature Cookies &amp; 5 Soft-Baked Muffins with 100% pure butter and natural ingredients. How can I help you today?<br><br>• Ask about any cookie or muffin flavour<br>• Tell me your mood for a personalized pairing<br>• Inquire about custom gift boxes, box sizes, or nutrition facts 🎁" },
             fallback: { en: "I'd love to help you find the right treat! You can ask about any cookie or muffin, explore box sizes, or tap any flavour pill above! 🍪✨" }
@@ -163,7 +163,7 @@
                 stars: 5, 
                 price: 150, 
                 nutrition: { Calories: "135 kcal", Carbs: "15g", Protein: "3g", Fat: "6g", Sugar: "5g", Fibre: "1.2g", Sodium: "30mg", Preservatives: "None" }, 
-                tags: ["Rose Petals", "Aromatic", "Low GI", "Handcrafted"],
+                tags: ["Rose Petals", "Aromatic", "Low GI", "Unique"],
                 boxes: [
                     { id: 'rose_snack_2pcs', name: 'Twin Delights', count: '2 Cookies', price: 40, img: '/rose-box-2pcs.jpg' },
                     { id: 'rose_classic_8pcs', name: 'Classic Delights', count: '8 Cookies', price: 150, img: '/rose-box-8pcs.jpg', popular: true },
@@ -246,6 +246,7 @@
             },
             strawberry: { 
                 name: "Strawberry Muffin", 
+                unavailable: true,
                 type: "muffin", 
                 emoji: "🍓", 
                 img: "/img-strawberry.jpg", 
@@ -265,6 +266,7 @@
             },
             pinacolada: { 
                 name: "Pinacolada Muffin", 
+                unavailable: true,
                 type: "muffin", 
                 emoji: "🍍", 
                 img: "/img-pinacolada.jpg", 
@@ -284,6 +286,7 @@
             },
             butterscotch: { 
                 name: "Butterscotch Muffin", 
+                unavailable: true,
                 emoji: "🧈", 
                 img: "/img-butterscotch.jpg", 
                 color: "#FDF4E5", 
@@ -300,6 +303,7 @@
             },
             chocochip: { 
                 name: "Chocochip Muffin", 
+                unavailable: true,
                 type: "muffin", 
                 emoji: "🍫", 
                 img: "/img-chocochip.jpg", 
@@ -319,6 +323,7 @@
             },
             blackcurrant: { 
                 name: "Blackcurrant Muffin", 
+                unavailable: true,
                 type: "muffin", 
                 emoji: "🫐", 
                 img: "/img-blackcurrant.jpg", 
@@ -617,7 +622,7 @@
             // AI Intent Recognition: Store Pickup & Sunday Operating Schedule
             if (/pickup|store pickup|collect|studio|timings|timing|sunday|holiday|hours|opening hours/.test(q)) {
                 return {
-                    text: `🏪 <strong>Store Pickup &amp; Experience Studio Hours</strong><br><br>• <strong>Pickup Window:</strong> 10:00 AM – 4:00 PM (Monday through Saturday).<br>• <strong>Sunday Holiday:</strong> Store pickup is closed on Sundays. Orders placed on Sunday will be freshly baked and ready for pickup on <strong>Monday between 10:00 AM and 4:00 PM</strong>.<br>• <strong>Studio Address:</strong> 1st A Main Road, SLV Layout, Phase 3, Nayanda Halli, Bengaluru 560026.<br><br>You'll receive a secure 4-digit pickup PIN as soon as your cookies are fresh from the oven! 🍪`
+                    text: `🏪 <strong>Store Pickup &amp; Experience Studio Hours</strong><br><br>• <strong>Pickup Window:</strong> 10:00 AM – 4:00 PM (Monday through Saturday).<br>• <strong>Sunday Holiday:</strong> Store pickup is closed on Sundays. Orders placed on Sunday will be freshly baked and ready for pickup on <strong>Monday between 10:00 AM and 4:00 PM</strong>.<br>• <strong>Studio Address:</strong> 1st A Main Road, SLV Layout, Phase 3, Nayanda Halli, Bengaluru 560039.<br><br>You'll receive a secure 4-digit pickup PIN as soon as your cookies are fresh from the oven! 🍪`
                 };
             }
 
@@ -637,7 +642,7 @@
                 }
 
                 return {
-                    text: `🎁 <strong>Handcrafted Luxury Gift Boxes</strong><br><br>We offer two premium packaging options:<br>• <strong>Signature Gable Box (+₹15)</strong>: Holds up to <strong>10 cookies &amp; muffins</strong> in our classic royal orange box.<br>• <strong>Lush Luxury Box (+₹130)</strong>: Holds up to <strong>4 cookies + Roasted Dry Fruits pouch</strong> in a blush floral keepsake case (muffins excluded).<br><br><button onclick="openGiftBuilder()" style="background:linear-gradient(135deg, #FFDF79 0%, #D4AF37 50%, #996515 100%); border:none; color:#120E0B; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;">🎁 Build Custom Gift Box</button>`
+                    text: `🎁 <strong>Unique Luxury Gift Boxes</strong><br><br>We offer two premium packaging options:<br>• <strong>Signature Gable Box (+₹15)</strong>: Holds up to <strong>10 cookies &amp; muffins</strong> in our classic royal orange box.<br>• <strong>Lush Luxury Box (+₹130)</strong>: Holds up to <strong>4 cookies + Roasted Dry Fruits pouch</strong> in a blush floral keepsake case (muffins excluded).<br><br><button onclick="openGiftBuilder()" style="background:linear-gradient(135deg, #FFDF79 0%, #D4AF37 50%, #996515 100%); border:none; color:#120E0B; padding:8px 16px; border-radius:8px; font-weight:800; cursor:pointer;">🎁 Build Custom Gift Box</button>`
                 };
             }
 
@@ -666,7 +671,7 @@
             // AI Intent Recognition: Nutrition & Dietary Information
             if (/nutrition|nutritional|calorie|calories|protein|fat|sugar content|carbs|macros|macro|healthy facts/.test(q)) {
                 return {
-                    text: `🥗 <strong>100% Pure &amp; Wholesome Nutrition</strong><br><br>All mingmorsels treats are handcrafted with zero palm oil, zero margarine, and clean real ingredients:<br><br>• <strong>Sugar-Free Walnut</strong>: 128 kcal · 0g Sugar · 4.8g Protein · 3.5g Fibre<br>• <strong>Almond Rich</strong>: 72.7 kcal · 1.51g Protein · 5.14g Healthy Fats<br>• <strong>Oats &amp; Nuts</strong>: 148 kcal · 5g Protein · 3.2g Fibre (High Energy)<br>• <strong>Rose Petal</strong>: 135 kcal · Low GI Damask Rose Extract<br><br>Check out the full nutrition certificates on the cards below:`,
+                    text: `🥗 <strong>100% Pure &amp; Wholesome Nutrition</strong><br><br>All mingmorsels treats are unique with zero palm oil, zero margarine, and clean real ingredients:<br><br>• <strong>Sugar-Free Walnut</strong>: 128 kcal · 0g Sugar · 4.8g Protein · 3.5g Fibre<br>• <strong>Almond Rich</strong>: 72.7 kcal · 1.51g Protein · 5.14g Healthy Fats<br>• <strong>Oats &amp; Nuts</strong>: 148 kcal · 5g Protein · 3.2g Fibre (High Energy)<br>• <strong>Rose Petal</strong>: 135 kcal · Low GI Damask Rose Extract<br><br>Check out the full nutrition certificates on the cards below:`,
                     cards: ['walnut_sf', 'oatsnuts', 'almond'].map(k => renderCookieCard(k)).join('')
                 };
             }
@@ -1157,11 +1162,18 @@
                 if (isLush && isMuffin) return '';
 
                 const qty = giftSelected[key] || 0;
+                if (c.unavailable) {
+                    return `<div class="gift-cookie-tile" id="gtile-${key}" style="opacity:0.45; cursor:not-allowed;"><span class="tile-emoji">${c.emoji}</span><div class="tile-name">${c.name.replace(' Cookies', '')}</div><div style="font-size:10px; font-weight:700; color:#C0392B; margin-top:4px;">⏳ Back Soon</div></div>`;
+                }
                 return `<div class="gift-cookie-tile ${qty > 0 ? 'selected' : ''}" id="gtile-${key}"><span class="tile-count" id="gcount-${key}">${qty}</span><span class="tile-emoji">${c.emoji}</span><div class="tile-name">${c.name.replace(' Cookies', '')}</div><div class="gift-tile-controls"><button class="gift-tile-btn" onclick="giftAdjust('${key}',-1)">−</button><span class="gift-tile-qty" id="gqty-${key}">${qty}</span><button class="gift-tile-btn" onclick="giftAdjust('${key}',1)">+</button></div></div>`;
             }).join('');
         }
 
         function giftAdjust(key, delta) {
+            if (COOKIES[key] && COOKIES[key].unavailable) {
+                showToast('⚠️ This flavour is currently unavailable');
+                return;
+            }
             const max = GIFT_SIZES[giftSize] || 10;
             const total = Object.values(giftSelected).reduce((a, b) => a + b, 0);
             const current = giftSelected[key] || 0;
@@ -1371,7 +1383,7 @@
         function openChatbotBoxModal(key) {
             const k = String(key || 'almond').trim().toLowerCase();
             if (k === 'walnut' || k === 'walnut_sf' || (COOKIES[k] && COOKIES[k].unavailable)) {
-                alert('⚠️ Walnut and Sugar-free Walnut cookies are currently unavailable.');
+                alert('⚠️ This item is currently unavailable. Fresh batch baking soon!');
                 return;
             }
             
@@ -1545,7 +1557,7 @@
         function confirmChatbotBoxAddToCart() {
             const product = COOKIES[cbSelectedProductKey] || COOKIES.almond;
             if (product.unavailable || cbSelectedProductKey === 'walnut' || cbSelectedProductKey === 'walnut_sf') {
-                alert('⚠️ Walnut and Sugar-free Walnut cookies are currently unavailable.');
+                alert('⚠️ This item is currently unavailable. Fresh batch baking soon!');
                 return;
             }
             const box = (product.boxes && product.boxes[cbSelectedBoxIndex]) || (product.boxes && product.boxes[0]) || { id: cbSelectedProductKey, name: 'Classic Delights', price: 150, count: '8 Cookies' };
@@ -1748,12 +1760,12 @@
 
         function shareQVCardSocial(platform) {
             const c = COOKIES[currentQVKey];
-            const desc = `${c.emoji} ${c.name} by mingmorsels — wholesome, natural, handcrafted!`;
+            const desc = `${c.emoji} ${c.name} by mingmorsels — wholesome, natural, unique!`;
             const link = "https://wa.me/918884102020";
             let url = "";
             if (platform === 'whatsapp') url = `https://wa.me/918884102020?text=Check%20out%20these%20delicious%20${c.name}!%20${desc}`;
             else if (platform === 'sms') url = `sms:?body=Check%20out%20these%20delicious%20${c.name}!%20${desc}%20Order%3A%20${link}`;
-            else if (platform === 'email') url = `mailto:?subject=Delicious%20Cookies%20-%20${c.name}&body=Hey!%20Check%20out%20these%20natural%20handcrafted%20cookies%20from%20mingmorsels%3A%20${c.name}.%0A%0ADescription%3A%20${c.review}%0A%0AOrder%20link%3A%20${link}`;
+            else if (platform === 'email') url = `mailto:?subject=Delicious%20Cookies%20-%20${c.name}&body=Hey!%20Check%20out%20these%20natural%20unique%20cookies%20from%20mingmorsels%3A%20${c.name}.%0A%0ADescription%3A%20${c.review}%0A%0AOrder%20link%3A%20${link}`;
             else if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=Loving%20these%20natural%20${c.name}%20from%20%40mingmorsels!%20Wholesome%20perfection.%20🍪%20Order%3A%20${link}`;
             if (url) window.open(url, '_blank');
         }
@@ -1877,7 +1889,7 @@
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${nutRows}</div>
             <div style="margin-bottom:14px">${tags}</div>
             <div style="border-top:1px solid #E8D5B0;padding-top:12px;display:flex;align-items:center;justify-content:space-between">
-                <div style="font-family:Georgia,serif;font-size:13px;color:#6B3A0F;font-style:italic">mingmorsels · Natural · Handcrafted</div>
+                <div style="font-family:Georgia,serif;font-size:13px;color:#6B3A0F;font-style:italic">mingmorsels · Natural · Unique</div>
                 <div style="font-size:11px;color:#8B6840">wa.me/918884102020</div>
             </div>
         </div>

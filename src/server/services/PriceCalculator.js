@@ -15,7 +15,7 @@ export class PriceCalculator {
    * @param {string|Object} [destination] - Destination pincode, address, or shipping details
    * @returns {Object} { verifiedItems, subtotal, discount, packagingFee, deliveryFee, taxGST, totalAmount, shippingTier }
    */
-  static calculateOrderSummary(items = [], couponCode = null, destination = null) {
+  static calculateOrderSummary(items = [], couponCode = null, destination = null, options = {}) {
     if (!Array.isArray(items) || items.length === 0) {
       throw new Error('Order must contain at least 1 item.');
     }
@@ -128,8 +128,10 @@ export class PriceCalculator {
       ? { tier: 0, deliveryFee: 0, freeDeliveryAbove: 0, zone: 'Store Self-Pickup', area: 'mingmorsels Studio (Nayanda Halli)' }
       : getPincodeShippingTier(pincode);
 
-    const baseDeliveryFee = shippingTier.deliveryFee || 0;
-    const freeThreshold = shippingTier.freeDeliveryAbove || 0;
+    const baseDeliveryFee = options.liveDeliveryFee !== undefined && options.liveDeliveryFee !== null
+      ? Math.max(0, Math.round(Number(options.liveDeliveryFee)))
+      : (shippingTier.deliveryFee || 0);
+    const freeThreshold = shippingTier.freeDeliveryAbove || 1000;
 
     // Delivery rules: Free delivery above threshold or for self-pickup, else tiered delivery fee
     const eligibleAmountForFreeDelivery = subtotal - discountAmount;

@@ -47,7 +47,7 @@ export class SharedLayout {
         <div class="footer-content">
           <div class="footer-brand">
             <img src="/logo.webp" alt="mingmorsels" class="footer-logo" />
-            <p class="footer-tagline">When moments matter. Handcrafted artisanal confectionery baked with love in Bengaluru.</p>
+            <p class="footer-tagline">When moments matter. Unique artisanal confectionery baked with love in Bengaluru.</p>
           </div>
           <div class="footer-links-grid">
             <div>

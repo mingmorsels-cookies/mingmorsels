@@ -14,9 +14,9 @@ export class WhatsAppService {
   generateDispatchTemplate(order) {
     const customerName = order.user_name || 'Valued Connoisseur';
     const orderId = order.id;
-    const awb = order.shipway_awb || 'SW-PRIORITY';
-    const courier = order.courier_name || 'BlueDart Express';
-    const trackingUrl = order.tracking_url || `https://mingmorsels.com/track-order?order=${orderId}`;
+    const awb = order.shipway_awb || 'PENDING';
+    const courier = order.courier_name || (order.logistics_provider === 'NIMBUSPOST' ? 'NimbusPost Express' : 'Shiprocket Quick');
+    const trackingUrl = order.tracking_url || `https://www.mingmorsels.com/track-order.html?order_id=${orderId}`;
 
     return `✨ *mingmorsels - Connoisseur Order Update* ✨
 

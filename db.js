@@ -18,10 +18,13 @@ const DEFAULT_INVENTORY = {
   'orange': 60,
   'walnut': 0,
   'walnut_sf': 0,
-  'strawberry': 40,
-  'pineapple': 45,
-  'butterscotch': 55,
-  'choco': 90,
+  'strawberry': 0,
+  'pinacolada': 0,
+  'pineapple': 0,
+  'butterscotch': 0,
+  'choco': 0,
+  'chocochip': 0,
+  'blackcurrant': 0,
   'gift_box_4': 200,
   'gift_box_6': 200,
   'gift_box_9': 150,
@@ -336,11 +339,12 @@ export async function checkStockAvailability(items = []) {
     const key = String(it.id || it.productId || '').split('_')[0].toLowerCase();
     const qty = Number(it.quantity) || 1;
 
-    // Walnut and Sugarfree Walnut are currently unavailable
-    if (key === 'walnut' || key === 'walnut_sf') {
+    // Walnut, Sugarfree Walnut, and all Artisanal Muffins are currently unavailable
+    const UNAVAILABLE_KEYS = ['walnut', 'walnut_sf', 'strawberry', 'pinacolada', 'pineapple', 'butterscotch', 'choco', 'chocochip', 'blackcurrant'];
+    if (UNAVAILABLE_KEYS.includes(key)) {
       return {
         available: false,
-        item: it.name || (key === 'walnut_sf' ? 'Sugarfree Walnut Cookies' : 'Walnut Cookies'),
+        item: it.name || key,
         stock: 0,
         requested: qty,
         reason: 'Currently Unavailable'
@@ -457,7 +461,7 @@ export function formatOrderForOutput(order) {
 }
 
 export async function createOrderRecord(orderData) {
-  const { id, user_id, user_name, user_email, user_phone, items, total_amount, discount_amount, applied_coupon, tax_gst, delivery_fee, payment_status, payment_method, razorpay_order_id, shipping_address, delivery_mode, pickup_pin } = orderData;
+  const { id, user_id, user_name, user_email, user_phone, items, total_amount, discount_amount, applied_coupon, tax_gst, delivery_fee, payment_status, payment_method, razorpay_order_id, shipping_address, delivery_mode, pickup_pin, logistics_provider, needs_courier_selection, shipping_speed, estimated_delivery } = orderData;
 
   const encryptedPhone = user_phone ? encryptPII(user_phone) : null;
   const encryptedAddress = shipping_address ? encryptPII(shipping_address) : '';
@@ -495,6 +499,10 @@ export async function createOrderRecord(orderData) {
     shipping_address: encryptedAddress,
     delivery_mode: delivery_mode || 'courier',
     pickup_pin: pickup_pin || null,
+    logistics_provider: logistics_provider || (delivery_mode === 'pickup' ? 'PICKUP' : null),
+    needs_courier_selection: Boolean(needs_courier_selection),
+    shipping_speed: shipping_speed || (delivery_mode === 'pickup' ? 'pickup' : 'standard'),
+    estimated_delivery: estimated_delivery || null,
     delivery_status: 'BAKING',
     created_at: new Date().toISOString()
   };
@@ -574,9 +582,11 @@ export async function updateOrderShipmentInfo(orderId, updateFields = {}) {
     o.razorpay_order_id === cleanId
   );
   if (order) {
-    const { awb, courier, status, trackingUrl, delivery_status, pickup_handed_over_at, pickup_verified, pickup_pin, payment_status, cleared_from_admin, delivered_at } = updateFields;
+    const { awb, courier, courier_id, status, trackingUrl, delivery_status, pickup_handed_over_at, pickup_verified, pickup_pin, payment_status, cleared_from_admin, delivered_at, logistics_provider, needs_courier_selection, shiprocket_order_id, shiprocket_shipment_id, nimbuspost_shipment_id, courier_rate, estimated_delivery } = updateFields;
     if (awb !== undefined) order.shipway_awb = awb;
     if (courier !== undefined) order.courier_name = courier;
+    if (courier_id !== undefined) order.courier_id = courier_id;
+    if (estimated_delivery !== undefined) order.estimated_delivery = estimated_delivery;
     if (delivery_status !== undefined || status !== undefined) {
       order.delivery_status = delivery_status || status || order.delivery_status;
     }
@@ -587,6 +597,12 @@ export async function updateOrderShipmentInfo(orderId, updateFields = {}) {
     if (payment_status !== undefined) order.payment_status = payment_status;
     if (cleared_from_admin !== undefined) order.cleared_from_admin = cleared_from_admin;
     if (delivered_at !== undefined) order.delivered_at = delivered_at;
+    if (logistics_provider !== undefined) order.logistics_provider = logistics_provider;
+    if (needs_courier_selection !== undefined) order.needs_courier_selection = needs_courier_selection;
+    if (shiprocket_order_id !== undefined) order.shiprocket_order_id = shiprocket_order_id;
+    if (shiprocket_shipment_id !== undefined) order.shiprocket_shipment_id = shiprocket_shipment_id;
+    if (nimbuspost_shipment_id !== undefined) order.nimbuspost_shipment_id = nimbuspost_shipment_id;
+    if (courier_rate !== undefined) order.courier_rate = courier_rate;
     if (order.delivery_status === 'DELIVERED' && order.payment_method === 'Cash on Delivery') {
       order.payment_status = 'PAID';
     }

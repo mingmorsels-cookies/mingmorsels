@@ -5,6 +5,7 @@
 import { eventBus, Events } from './EventBus.js';
 import { cartStore } from '../services/CartStore.js';
 import { saveActiveSession, clearActiveSession, SessionType } from '../sessionState.js';
+import { calculateCartWeightKg } from '../utils/shippingWeight.js';
 
 export class CheckoutController {
   constructor() {
@@ -113,6 +114,10 @@ export class CheckoutController {
                 </div>
               </div>
               <div id="ship-modal-pin-status" style="font-size: 12px; line-height: 1.4; display: none;"></div>
+              <div id="ship-bengaluru-options" style="display: none; margin-top: 8px; padding: 10px; background: #FFFDF9; border: 1px solid #E8DAC8; border-radius: 10px;">
+                <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #8C533E; margin-bottom: 8px;">Select Bengaluru Delivery Speed</div>
+                <div id="ship-bengaluru-options-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;"></div>
+              </div>
             </div>
 
             <!-- Store Pickup Info Box (Visible when Store Pickup is selected) -->
@@ -123,7 +128,7 @@ export class CheckoutController {
               </div>
               <p style="margin: 6px 0 4px; color: #3D2000; font-size: 12.5px; line-height: 1.4;">
                 <strong>mingmorsels Production House</strong><br/>
-                1st A, Main Road, mingmorsels, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560026
+                1st A, Main Road, mingmorsels, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560039
               </p>
               
               <!-- Dynamic Store Pickup Hours & Sunday Notice -->
@@ -205,23 +210,95 @@ export class CheckoutController {
     const cityInput = document.getElementById('ship-modal-city');
     const pinStatusEl = document.getElementById('ship-modal-pin-status');
 
+    const blrOptionsWrap = document.getElementById('ship-bengaluru-options');
+    const blrOptionsList = document.getElementById('ship-bengaluru-options-list');
+    let selectedShippingSpeed = localStorage.getItem('ming_morsels_shipping_speed') || 'standard';
+    let liveShippingQuote = null;
+
+    const renderBengaluruSpeedOptions = (pin, options) => {
+      if (!blrOptionsWrap || !blrOptionsList) return;
+      if (!options || options.length === 0 || activeDeliveryMode === 'pickup') {
+        blrOptionsWrap.style.display = 'none';
+        return;
+      }
+      if (!['standard', 'express'].includes(selectedShippingSpeed)) selectedShippingSpeed = 'standard';
+      const cartSubtotal = cartStore.getItems().reduce((sum, i) => sum + ((i.price || 150) * (i.quantity || 1)), 0);
+      const isFreeDelivery = cartSubtotal >= 1000;
+      blrOptionsWrap.style.display = 'block';
+      blrOptionsList.innerHTML = options.map(opt => {
+        const isSel = opt.id === selectedShippingSpeed;
+        const icon = opt.id === 'express' ? '🛵' : '📦';
+        const priceHtml = isFreeDelivery
+          ? `<span style="color:#2E6B1A;">FREE</span> <span style="text-decoration:line-through; color:#999; font-size:10.5px;">₹${opt.deliveryFee}</span>`
+          : `₹${opt.deliveryFee}`;
+        return `
+          <button type="button" class="blr-speed-opt" data-speed="${opt.id}" data-fee="${opt.deliveryFee}" data-est="${opt.estTime}" style="text-align:left; padding:9px 10px; border-radius:8px; cursor:pointer; border:${isSel ? '2px solid #C6960C' : '1px solid #D5C4B3'}; background:${isSel ? '#FFF8E6' : '#FFF'}; color:#3D2000;">
+            <div style="font-size:12px; font-weight:800;">${icon} ${opt.id === 'express' ? 'Express ~1 Hr' : 'Standard (1–2 Days)'}</div>
+            <div style="font-size:11px; color:#705840; margin-top:2px;">${opt.id === 'express' ? 'Shiprocket Quick' : 'NimbusPost'}</div>
+            <div style="font-size:12.5px; font-weight:800; color:#8C5803; margin-top:4px;">${priceHtml}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeOpt = options.find(o => o.id === selectedShippingSpeed) || options[0];
+      liveShippingQuote = {
+        pincode: pin,
+        deliveryFee: activeOpt.deliveryFee,
+        estTime: activeOpt.estTime,
+        provider: activeOpt.provider
+      };
+      if (pinStatusEl) {
+        pinStatusEl.innerHTML = `✅ <strong>Bengaluru</strong> · ${activeOpt.estTime}`;
+      }
+
+      blrOptionsList.querySelectorAll('.blr-speed-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedShippingSpeed = btn.getAttribute('data-speed') || 'standard';
+          localStorage.setItem('ming_morsels_shipping_speed', selectedShippingSpeed);
+          renderBengaluruSpeedOptions(pin, options);
+          updatePriceBreakdown();
+        });
+      });
+    };
+
     const checkPincodeService = async (pin) => {
       if (!pin || pin.length !== 6) {
+        liveShippingQuote = null;
         if (pinStatusEl) pinStatusEl.style.display = 'none';
+        if (blrOptionsWrap) blrOptionsWrap.style.display = 'none';
         return;
       }
       try {
-        const res = await fetch(`/api/pincode/check?pincode=${pin}`);
+        const items = cartStore.getItems();
+        const weightKg = calculateCartWeightKg(items);
+        const subtotal = items.reduce((sum, i) => sum + ((i.price || 150) * (i.quantity || 1)), 0);
+        const res = await fetch(`/api/pincode/check?pincode=${pin}&weight=${weightKg}&subtotal=${subtotal}`);
         const data = await res.json();
         if (pinStatusEl) {
           pinStatusEl.style.display = 'block';
           if (data.serviceable) {
+            if (data.isBengaluru && Array.isArray(data.deliveryOptions) && data.deliveryOptions.length > 0) {
+              renderBengaluruSpeedOptions(pin, data.deliveryOptions);
+            } else {
+              if (blrOptionsWrap) blrOptionsWrap.style.display = 'none';
+              selectedShippingSpeed = 'standard';
+              liveShippingQuote = {
+                pincode: pin,
+                deliveryFee: data.deliveryFee,
+                estTime: data.estTime,
+                provider: data.logistics_provider
+              };
+              pinStatusEl.style.color = '#2E6B1A';
+              pinStatusEl.innerHTML = `✅ <strong>${data.area || 'Serviceable'}</strong> · ${data.estTime}`;
+            }
             pinStatusEl.style.color = '#2E6B1A';
-            pinStatusEl.innerHTML = `✅ <strong>${data.area || 'Serviceable'}</strong> · ${data.estTime}`;
             if (cityInput && (!cityInput.value || cityInput.value === 'Bengaluru')) {
               cityInput.value = data.area || 'Bengaluru';
             }
+            updatePriceBreakdown();
           } else {
+            liveShippingQuote = null;
+            if (blrOptionsWrap) blrOptionsWrap.style.display = 'none';
             pinStatusEl.style.color = '#B22222';
             pinStatusEl.innerHTML = `⚠️ ${data.error || 'Delivery not serviceable for this pincode.'}`;
           }
@@ -245,6 +322,9 @@ export class CheckoutController {
         if (subtotal >= 1000) {
           deliveryFee = 0;
           isFree = true;
+        } else if (liveShippingQuote && liveShippingQuote.pincode === pin && liveShippingQuote.deliveryFee !== undefined) {
+          deliveryFee = Number(liveShippingQuote.deliveryFee);
+          isFree = deliveryFee === 0;
         } else {
           if (pin.startsWith('560')) {
             deliveryFee = 49;
@@ -292,6 +372,9 @@ export class CheckoutController {
       const pin = pincodeInput.value.trim().replace(/\D/g, '');
       if (pin.length === 6) checkPincodeService(pin);
     });
+    if (pincodeInput && pincodeInput.value.trim().replace(/\D/g, '').length === 6) {
+      checkPincodeService(pincodeInput.value.trim().replace(/\D/g, ''));
+    }
 
     function setDeliveryMode(mode) {
       activeDeliveryMode = mode;
@@ -371,8 +454,8 @@ export class CheckoutController {
       let city = 'Bengaluru';
 
       if (activeDeliveryMode === 'pickup') {
-        address = 'Store Pickup: mingmorsels Production House, 1st A, Main Road, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560026';
-        pincode = '560026';
+        address = 'Store Pickup: mingmorsels Production House, 1st A, Main Road, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560039';
+        pincode = '560039';
       } else {
         const rawAddr = document.getElementById('ship-modal-address').value.trim();
         city = (document.getElementById('ship-modal-city')?.value || 'Bengaluru').trim();
@@ -398,6 +481,7 @@ export class CheckoutController {
       localStorage.setItem('ming_morsels_pincode', pincode);
       localStorage.setItem('ming_morsels_city', city);
       localStorage.setItem('ming_morsels_delivery_mode', activeDeliveryMode);
+      localStorage.setItem('ming_morsels_shipping_speed', pincode.startsWith('560') ? selectedShippingSpeed : 'standard');
 
       const userProfile = JSON.parse(localStorage.getItem('user_profile') || '{}');
       userProfile.name = name;
@@ -407,6 +491,7 @@ export class CheckoutController {
       userProfile.pincode = pincode;
       userProfile.city = city;
       userProfile.delivery_mode = activeDeliveryMode;
+      userProfile.shipping_speed = pincode.startsWith('560') ? selectedShippingSpeed : 'standard';
       localStorage.setItem('user_profile', JSON.stringify(userProfile));
 
       modal.style.display = 'none';
@@ -500,7 +585,7 @@ export class CheckoutController {
 
       let shippingAddress = details.address || '';
       if (isPickup) {
-        shippingAddress = 'Store Pickup: mingmorsels Production House, 1st A, Main Road, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560026';
+        shippingAddress = 'Store Pickup: mingmorsels Production House, 1st A, Main Road, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560039';
       } else if (!shippingAddress || shippingAddress.length < 5) {
         shippingAddress = 'Bengaluru Urban';
       }
@@ -530,6 +615,8 @@ export class CheckoutController {
           user_name: name,
           user_phone: phone,
           shipping_address: shippingAddress,
+          delivery_mode: details.delivery_mode || localStorage.getItem('ming_morsels_delivery_mode') || 'courier',
+          shipping_speed: details.shipping_speed || localStorage.getItem('ming_morsels_shipping_speed') || 'standard',
           payment_method: 'PREPAID'
         })
       });

@@ -44,6 +44,12 @@ async function startApp() {
   // 1. Initialize UI Controller & Preloader first
   uiController.init();
 
+  // Smooth scroll to hero section when clicking top header logo
+  document.querySelector('.header-logo')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   // 2. Initialize Three.js WebGL engine on user interaction or post-load idle (> 768px)
   let is3DInitialized = false;
   const init3D = async () => {

@@ -843,7 +843,7 @@
       </div>
       
       <div class="hero-eyebrow">
-        <span>✦ Handcrafted Luxury Confectionery ✦</span>
+        <span>✦ Unique Luxury Confectionery ✦</span>
       </div>
       
       <h1 class="hero-title">Order Confirmed &amp; <span>Baking in Studio</span></h1>
@@ -875,7 +875,7 @@
         <div>
           <div class="vip-points-title">You Earned +100 Connoisseur Reward Points!</div>
           <div class="vip-points-sub">
-            Reach <strong>1,000 Points</strong> (10 orders) to unlock our VIP Chef Milestone and receive a <strong>Special Handcrafted Artisanal Gift Box</strong>!
+            Reach <strong>1,000 Points</strong> (10 orders) to unlock our VIP Chef Milestone and receive a <strong>Special Unique Artisanal Gift Box</strong>!
           </div>
         </div>
       </div>
@@ -1013,7 +1013,7 @@
 
           <!-- Freshness Promise -->
           <div class="freshness-card">
-            <strong>✨ The mingmorsels Promise:</strong> Handcrafted in 100% pure cow butter and natural plant-based Stevia with zero palm oil &amp; zero margarine. Best enjoyed within 10 days of fresh baking.
+            <strong>✨ The mingmorsels Promise:</strong> Unique in 100% pure cow butter and natural plant-based Stevia with zero palm oil &amp; zero margarine. Best enjoyed within 10 days of fresh baking.
           </div>
         </section>
       </div>
@@ -1176,7 +1176,7 @@
               Present this <strong>PIN</strong> or <strong>Order Reference (#${cleanId})</strong> at our Nayanda Halli studio counter.
             </p>
             <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-              <a href="https://maps.google.com/?q=1st+A+Main+Road+mingmorsels+SLV+layout+Phase+3+Nayanda+Halli+Bengaluru+560026" target="_blank" class="btn-action-outline" style="padding: 9px 16px; font-size: 13px;">
+              <a href="https://maps.google.com/?q=1st+A+Main+Road+mingmorsels+SLV+layout+Phase+3+Nayanda+Halli+Bengaluru+560039" target="_blank" class="btn-action-outline" style="padding: 9px 16px; font-size: 13px;">
                 📍 Open Location in Google Maps
               </a>
             </div>
@@ -1205,7 +1205,7 @@
           <div class="info-list" style="margin-top: 16px;">
             <div class="info-row">
               <span class="label">Baking Studio Address:</span>
-              <span class="val">1st A, Main Road, mingmorsels, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru 560026</span>
+              <span class="val">1st A, Main Road, mingmorsels, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru 560039</span>
             </div>
             <div class="info-row">
               <span class="label">Customer Phone:</span>
@@ -1235,22 +1235,29 @@
             </div>
             <div class="info-row">
               <span class="label">Logistics Partner:</span>
-              <span class="val" style="color: var(--color-gold);">${order?.courier || 'BlueDart Air Priority (Shipway)'}</span>
+              <span class="val" style="color: var(--color-gold);">${order?.courier_name || order?.courier || (order?.logistics_provider === 'NIMBUSPOST' ? (order?.shipping_speed === 'standard' ? 'Standard Delivery (NimbusPost)' : 'NimbusPost Pan-India Express') : 'Shiprocket Quick (Bengaluru Express)')}</span>
             </div>
             <div class="info-row">
               <span class="label">Estimated Delivery:</span>
-              <span class="val" style="color: #2ECC71;">Usually within 2-4 Hours</span>
+              <span class="val" style="color: #2ECC71;">${order?.estimated_delivery || (order?.logistics_provider === 'NIMBUSPOST' ? '1–4 Business Days' : 'Today (45–90 mins)')}</span>
             </div>
           </div>
         `;
       }
 
       // Render Bill Summary
-      document.getElementById('bill-subtotal').innerText = `₹${totalAmount}`;
+      const orderDeliveryFee = order?.delivery_fee !== undefined && order?.delivery_fee !== null ? Number(order.delivery_fee) : null;
+      const orderTaxGst = Number(order?.tax_gst || 0);
+      const computedSubtotal = order?.items && order.items.length > 0
+        ? order.items.reduce((s, it) => s + ((Number(it.unit_price || it.price || 0)) * (Number(it.quantity || 1))), 0)
+        : Math.max(0, totalAmount - (orderDeliveryFee || 0) - orderTaxGst);
+      document.getElementById('bill-subtotal').innerText = `₹${computedSubtotal}`;
       document.getElementById('bill-total').innerText = `₹${totalAmount}`;
       document.getElementById('bill-delivery').innerHTML = isPickup 
         ? '<span style="color:#2ECC71;">₹0 (Free Store Pickup)</span>' 
-        : (totalAmount >= 1000 ? '<span style="color:#2ECC71;">FREE (Orders ₹1,000+)</span>' : '₹49');
+        : (orderDeliveryFee === 0
+            ? '<span style="color:#2ECC71;">FREE (Orders ₹1,000+)</span>'
+            : `₹${orderDeliveryFee !== null ? orderDeliveryFee : 49}`);
 
       document.getElementById('disp-payment-method').innerText = '100% Prepaid (Razorpay / UPI / Card)';
       const badge = document.getElementById('disp-payment-badge');

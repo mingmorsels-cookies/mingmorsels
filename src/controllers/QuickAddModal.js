@@ -60,7 +60,7 @@ export const PRODUCT_BOX_CATALOG = {
         name: 'Classic Delights',
         countLabel: 'Up to 8 Cookies',
         price: 150,
-        desc: '8 Handcrafted floral treats in signature bakery box.',
+        desc: '8 Unique floral treats in signature bakery box.',
         img: '/rose-box-8pcs.webp',
         popular: true
       },
@@ -215,6 +215,7 @@ export const PRODUCT_BOX_CATALOG = {
   strawberry: {
     id: 'strawberry',
     name: 'Strawberry Muffin',
+    unavailable: true,
     tagline: 'Delicate vanilla sponge infused with fresh farm strawberries',
     image: '',
     unitName: 'Muffins',
@@ -233,6 +234,7 @@ export const PRODUCT_BOX_CATALOG = {
   pinacolada: {
     id: 'pinacolada',
     name: 'Pinacolada Muffin',
+    unavailable: true,
     tagline: 'Juicy golden pineapple tidbits embedded in vanilla butter sponge, crowned with toasted coconut flakes',
     image: '',
     unitName: 'Muffins',
@@ -251,6 +253,7 @@ export const PRODUCT_BOX_CATALOG = {
   butterscotch: {
     id: 'butterscotch',
     name: 'Butterscotch Muffin',
+    unavailable: true,
     tagline: 'Caramel cake base stuffed with crunchy toffee drops and butterscotch praline',
     image: '',
     unitName: 'Muffins',
@@ -269,6 +272,7 @@ export const PRODUCT_BOX_CATALOG = {
   chocochip: {
     id: 'chocochip',
     name: 'Chocochip Muffin',
+    unavailable: true,
     tagline: 'Decadent 70% dark cocoa sponge loaded with molten dark chocolate chips',
     image: '',
     unitName: 'Muffins',
@@ -287,6 +291,7 @@ export const PRODUCT_BOX_CATALOG = {
   blackcurrant: {
     id: 'blackcurrant',
     name: 'Blackcurrant Muffin',
+    unavailable: true,
     tagline: 'Whole wheat sponge bursting with tangy black currants and vanilla flavour',
     image: '',
     unitName: 'Muffins',

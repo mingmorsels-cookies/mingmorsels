@@ -9,13 +9,13 @@
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://www.mingmorsels.com/logo.png?v=2</image:loc>
-      <image:title>mingmorsels Handcrafted Artisanal Cookies Bengaluru</image:title>
+      <image:title>mingmorsels Unique Artisanal Cookies Bengaluru</image:title>
       <image:caption>Pure cow butter and natural plant-based Stevia luxury cookies and soft-baked muffins.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://www.mingmorsels.com/almond/1.jpg</image:loc>
       <image:title>Royal Almond Rich Butter Cookie</image:title>
-      <image:caption>Handcrafted with whole roasted almonds and 100% pure pasture butter.</image:caption>
+      <image:caption>Unique with whole roasted almonds and 100% pure pasture butter.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://www.mingmorsels.com/rose-petal/1.jpg</image:loc>
@@ -59,7 +59,7 @@
     <priority>0.95</priority>
     <image:image>
       <image:loc>https://www.mingmorsels.com/almond_cookie_top_clean.png</image:loc>
-      <image:title>Handcrafted Artisanal Cookie &amp; Muffin Collection</image:title>
+      <image:title>Unique Artisanal Cookie &amp; Muffin Collection</image:title>
     </image:image>
   </url>
 

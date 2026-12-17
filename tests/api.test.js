@@ -13,36 +13,36 @@ describe('mingmorsels API Endpoints (Supertest)', () => {
   });
 
   it('GET /api/pincode/check - should return tiered shipping rates for all zones', async () => {
-    // 1. Tier 1: Local Bengaluru (560xxx) -> ₹49, Free above ₹1000
+    // 1. Tier 1: Local Bengaluru (560xxx) -> Live Shiprocket Quick rate (> ₹0), Free above ₹1000
     const localRes = await request(app).get('/api/pincode/check?pincode=560038');
     expect(localRes.status).toBe(200);
     expect(localRes.body.serviceable).toBe(true);
     expect(localRes.body.tier).toBe(1);
-    expect(localRes.body.deliveryFee).toBe(49);
+    expect(localRes.body.deliveryFee).toBeGreaterThan(0);
     expect(localRes.body.freeDeliveryAbove).toBe(1000);
 
-    // 2. Tier 2: Karnataka Regional (570xxx) -> ₹69, Free above ₹1000
+    // 2. Tier 2: Karnataka Regional (570xxx) -> Live NimbusPost rate (> ₹0), Free above ₹1000
     const regRes = await request(app).get('/api/pincode/check?pincode=570001');
     expect(regRes.status).toBe(200);
     expect(regRes.body.serviceable).toBe(true);
     expect(regRes.body.tier).toBe(2);
-    expect(regRes.body.deliveryFee).toBe(69);
+    expect(regRes.body.deliveryFee).toBeGreaterThan(0);
     expect(regRes.body.freeDeliveryAbove).toBe(1000);
 
-    // 3. Tier 3: South Zone (600xxx) -> ₹89, Free above ₹1000
+    // 3. Tier 3: South Zone (600xxx) -> Live NimbusPost rate (> ₹0), Free above ₹1000
     const southRes = await request(app).get('/api/pincode/check?pincode=600001');
     expect(southRes.status).toBe(200);
     expect(southRes.body.serviceable).toBe(true);
     expect(southRes.body.tier).toBe(3);
-    expect(southRes.body.deliveryFee).toBe(89);
+    expect(southRes.body.deliveryFee).toBeGreaterThan(0);
     expect(southRes.body.freeDeliveryAbove).toBe(1000);
 
-    // 4. Tier 4: National Outstation (110xxx) -> ₹119, Free above ₹1000
+    // 4. Tier 4: National Outstation (110xxx) -> Live NimbusPost rate (> ₹0)
     const nationalRes = await request(app).get('/api/pincode/check?pincode=110001');
     expect(nationalRes.status).toBe(200);
     expect(nationalRes.body.serviceable).toBe(true);
     expect(nationalRes.body.tier).toBe(4);
-    expect(nationalRes.body.deliveryFee).toBe(119);
+    expect(nationalRes.body.deliveryFee).toBeGreaterThan(0);
     expect(nationalRes.body.freeDeliveryAbove).toBe(1000);
   });
 
@@ -126,7 +126,7 @@ describe('mingmorsels API Endpoints (Supertest)', () => {
     expect(res.body.success).toBe(true);
     expect(res.body).toHaveProperty('order_id');
     expect(res.body).toHaveProperty('customer_token');
-    expect(res.body.amount).toBe(20700);
+    expect(res.body.amount).toBeGreaterThanOrEqual(20700);
   });
 
   it('GET /api/orders/:id/invoice - should render GST tax invoice HTML document', async () => {

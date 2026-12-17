@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Track Your Live Order Status | Shipway Logistics — mingmorsels</title>
-  <meta name="description" content="Track your mingmorsels artisanal cookie and gourmet muffin order in real-time. View baking status, Shipway live AWB courier dispatch, and store pickup PIN." />
+  <title>Track Your Live Order Status | Shiprocket Quick &amp; NimbusPost — mingmorsels</title>
+  <meta name="description" content="Track your mingmorsels unique cookie and gourmet muffin order in real-time. View baking status, Shiprocket Quick / NimbusPost live AWB tracking, and store pickup PIN." />
   <meta name="author" content="Miora Delights Private Limited" />
   <meta name="robots" content="index, follow" />
 
@@ -20,13 +20,13 @@
   <meta property="og:site_name" content="mingmorsels" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="mingmorsels — When moments matter. | Track Live Order &amp; Delivery Status" />
-  <meta property="og:description" content="When moments matter. Track your mingmorsels artisanal bakery orders with real-time baking journey updates and Shipway courier tracking." />
+  <meta property="og:description" content="When moments matter. Track your mingmorsels bakery orders with real-time baking journey updates and live courier tracking." />
   <meta property="og:image" content="https://www.mingmorsels.com/og-card.jpg" />
   <meta property="og:image:secure_url" content="https://www.mingmorsels.com/og-card.jpg" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="mingmorsels — When moments matter. Handcrafted Artisanal Cookies &amp; Gourmet Muffins" />
+  <meta property="og:image:alt" content="mingmorsels — When moments matter. Unique Artisanal Cookies &amp; Gourmet Muffins" />
   <meta property="og:url" content="https://www.mingmorsels.com/track-order.html" />
   <meta property="og:locale" content="en_IN" />
 
@@ -929,7 +929,7 @@
     <header class="hero-header">
       <div class="live-status-pill">
         <span class="live-pulse-dot"></span>
-        <span>Shipway Live Logistics Gateway</span>
+        <span>Live Logistics Gateway</span>
       </div>
       <h1 class="hero-title">Track Your <em>Artisanal</em> Order</h1>
       <p class="hero-sub">
@@ -949,7 +949,7 @@
             type="text" 
             id="orderInput" 
             class="search-input" 
-            placeholder="Order ID (#MM-17859291), Shipway AWB (SW_IN_...), or Phone Number" 
+            placeholder="Order ID (#MM-17859291), AWB Tracking ID, or Phone Number" 
             autocomplete="off"
             required 
           />
@@ -985,8 +985,8 @@
       </div>
       <div class="feature-card">
         <div class="feature-icon-bubble">🚚</div>
-        <h3>Shipway Air Priority</h3>
-        <p>Express courier dispatch via BlueDart & Delhivery across Bengaluru & pan-India.</p>
+        <h3>Shiprocket Quick &amp; NimbusPost</h3>
+        <p>Direct express bike delivery across Bengaluru &amp; pan-India courier shipping.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon-bubble">🏪</div>
@@ -1029,7 +1029,7 @@
           <p>Consignment AWB: <strong id="resAwb" style="color: var(--color-gold);">SW_IN_929100</strong></p>
         </div>
         <div class="status-badge in-transit" id="resStatusBadge">
-          🚚 In Transit via Shipway Air
+          🚚 In Transit via Express Partner
         </div>
       </div>
 
@@ -1043,7 +1043,7 @@
           <span style="background: var(--color-gold); color: #1A0D00; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 12px;">★ +100 PTS</span>
         </div>
         <p style="font-size: 13px; color: var(--color-text-muted); margin: 0; line-height: 1.45;">
-          🎁 <strong>VIP Milestone:</strong> Collect <strong>1,000 Points</strong> (10 orders) to receive an exclusive <strong>Surprise Artisanal Gift Box</strong> handcrafted by our Master Chefs with your next delivery!
+          🎁 <strong>VIP Milestone:</strong> Collect <strong>1,000 Points</strong> (10 orders) to receive an exclusive <strong>Surprise Artisanal Gift Box</strong> unique by our Master Chefs with your next delivery!
         </p>
       </div>
 
@@ -1072,7 +1072,7 @@
         </div>
         <div class="courier-pill" id="resCourier">
           <span>🚀</span>
-          <span>BlueDart Express (Shipway)</span>
+          <span>Shiprocket Quick / NimbusPost</span>
         </div>
       </div>
 
@@ -1105,7 +1105,7 @@
       <!-- Detailed Timeline List -->
       <h3 class="timeline-title">
         <span>📜</span>
-        <span>Shipway Live Fulfillment Journey</span>
+        <span>Live Fulfillment Journey</span>
       </h3>
       <ul class="timeline-list" id="timelineList">
         <!-- Rendered dynamically -->
@@ -1180,7 +1180,7 @@
 
       window.fetchTrackingInfo = async function(idQuery) {
         btnTrack.disabled = true;
-        btnTrack.innerHTML = `<span>Searching Shipway...</span>`;
+        btnTrack.innerHTML = `<span>Searching Live Status...</span>`;
 
         if (notFoundCard) notFoundCard.style.display = 'none';
         if (resultCard) resultCard.classList.remove('active');
@@ -1249,7 +1249,7 @@
         subscribeToLiveOrderSSE(data.order_id);
         document.getElementById('resOrderId').textContent = data.order_id;
         document.getElementById('resAwb').textContent = data.awb || 'SW_PENDING';
-        document.getElementById('resCourier').textContent = data.courier || 'BlueDart Express (Shipway)';
+        document.getElementById('resCourier').textContent = data.courier || (data.logistics_provider === 'NIMBUSPOST' ? 'NimbusPost Express' : 'Shiprocket Quick');
         document.getElementById('resEstDate').textContent = `Estimated Delivery: ${data.estimated_delivery || 'Within 2-4 Hours'}`;
         document.getElementById('resAddress').textContent = data.shipping_address ? data.shipping_address.slice(0, 40) + '...' : 'Bengaluru Hub';
 
@@ -1274,7 +1274,7 @@
         const st = String(data.delivery_status || '').toUpperCase();
 
         if (st === 'CANCELLED') {
-          badge.textContent = `❌ Order Cancelled (Shipway Voided)`;
+          badge.textContent = `❌ Order Cancelled (Shipment Voided)`;
           badge.className = 'status-badge';
           badge.style.background = 'rgba(231, 76, 60, 0.12)';
           badge.style.borderColor = 'rgba(231, 76, 60, 0.4)';
@@ -1371,7 +1371,7 @@
             <div class="timeline-dot" style="background: #C0392B; border-color: #C0392B;"></div>
             <div class="timeline-content">
               <h5 style="color: #C0392B;">Order Cancelled & Consignment Voided</h5>
-              <p>Shipway Logistics AWB (${data.awb}) voided • 100% Refund Initiated</p>
+              <p>Shipment AWB (${data.awb}) voided • 100% Refund Initiated</p>
             </div>
           `;
           timelineList.appendChild(li);

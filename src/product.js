@@ -4,6 +4,7 @@ import { initNetworkMonitor } from './sessionState.js';
 import { Analytics } from './services/Analytics.js';
 import { cartStore } from './services/CartStore.js';
 import { authController } from './controllers/AuthController.js';
+import { calculateCartWeightKg } from './utils/shippingWeight.js';
 
 const PRODUCTS_DATA = {
   almond: {
@@ -203,7 +204,8 @@ const PRODUCTS_DATA = {
   strawberry: {
     id: 'strawberry',
     name: 'Strawberry Muffin',
-    category: 'Handcrafted Muffin',
+    unavailable: true,
+    category: 'Unique Muffin',
     categoryLink: 'Muffins',
     tagline: 'Delicate vanilla sponge infused with fresh farm strawberries',
     price: 45,
@@ -224,7 +226,8 @@ const PRODUCTS_DATA = {
   pinacolada: {
     id: 'pinacolada',
     name: 'Pinacolada Muffin',
-    category: 'Handcrafted Muffin',
+    unavailable: true,
+    category: 'Unique Muffin',
     categoryLink: 'Muffins',
     tagline: 'Juicy golden pineapple tidbits embedded in vanilla butter sponge, crowned with toasted coconut flakes.',
     price: 45,
@@ -245,7 +248,8 @@ const PRODUCTS_DATA = {
   butterscotch: {
     id: 'butterscotch',
     name: 'Butterscotch Muffin',
-    category: 'Handcrafted Muffin',
+    unavailable: true,
+    category: 'Unique Muffin',
     categoryLink: 'Muffins',
     tagline: 'Rich caramelized brown sugar sponge studded with crunchy butterscotch toffee and praline morsels.',
     price: 45,
@@ -266,7 +270,8 @@ const PRODUCTS_DATA = {
   chocochip: {
     id: 'chocochip',
     name: 'Chocochip Muffin',
-    category: 'Handcrafted Muffin',
+    unavailable: true,
+    category: 'Unique Muffin',
     categoryLink: 'Muffins',
     tagline: 'Decadent 70% dark cocoa sponge loaded with molten dark chocolate chips.',
     price: 45,
@@ -287,7 +292,8 @@ const PRODUCTS_DATA = {
   blackcurrant: {
     id: 'blackcurrant',
     name: 'Blackcurrant Muffin',
-    category: 'Handcrafted Muffin',
+    unavailable: true,
+    category: 'Unique Muffin',
     categoryLink: 'Muffins',
     tagline: 'Whole wheat sponge bursting with tangy black currants and vanilla flavour',
     price: 45,
@@ -344,9 +350,9 @@ const COOKIE_BOX_OPTIONS = {
       cookieCount: 12,
       countLabel: 'Up to 12 Cookies',
       price: 360,
-      unit: '/ box (12 freshly baked pieces · 300g)',
+      unit: '/ box (12 freshly baked pieces · 310g)',
       img: '/rose-box-12pcs.webp?v=2',
-      badge: '12 Cookies · 300g'
+      badge: '12 Cookies · 310g'
     }
   ],
   almond: [
@@ -377,9 +383,9 @@ const COOKIE_BOX_OPTIONS = {
       cookieCount: 12,
       countLabel: 'Up to 12 Cookies',
       price: 360,
-      unit: '/ box (12 freshly baked pieces · 300g)',
+      unit: '/ box (12 freshly baked pieces · 310g)',
       img: '/almond-box-12pcs.webp?v=2',
-      badge: '12 Cookies · 300g'
+      badge: '12 Cookies · 310g'
     }
   ],
   orange: [
@@ -433,9 +439,9 @@ const COOKIE_BOX_OPTIONS = {
       cookieCount: 12,
       countLabel: 'Up to 12 Cookies',
       price: 360,
-      unit: '/ box (12 freshly baked pieces · 300g)',
+      unit: '/ box (12 freshly baked pieces · 310g)',
       img: '/oats-box-12pcs.webp',
-      badge: '12 Cookies · 300g'
+      badge: '12 Cookies · 310g'
     }
   ],
   walnut: [
@@ -466,9 +472,9 @@ const COOKIE_BOX_OPTIONS = {
       cookieCount: 12,
       countLabel: 'Up to 12 Cookies',
       price: 360,
-      unit: '/ box (12 freshly baked pieces · 300g)',
+      unit: '/ box (12 freshly baked pieces · 310g)',
       img: '/box-extra.webp',
-      badge: '12 Cookies · 300g'
+      badge: '12 Cookies · 310g'
     }
   ],
   walnut_sf: [
@@ -499,9 +505,9 @@ const COOKIE_BOX_OPTIONS = {
       cookieCount: 12,
       countLabel: 'Up to 12 Cookies',
       price: 360,
-      unit: '/ box (12 freshly baked pieces · 300g)',
+      unit: '/ box (12 freshly baked pieces · 310g)',
       img: '/box-extra.webp',
-      badge: '12 Cookies · 300g'
+      badge: '12 Cookies · 310g'
     }
   ]
 };
@@ -1264,9 +1270,9 @@ function openProductBoxLightbox(boxKey) {
     if (desc) desc.textContent = 'Standard authentic bakery box with signature rose artwork and nutritional facts. Holds up to 8 freshly baked Rose Petal Cookies.';
   } else if (boxKey === 'family_12pcs' || boxKey === 'rose_family_12pcs') {
     img.src = '/rose-box-12pcs.webp?v=2';
-    img.alt = 'Rose Petal Cookies - Dozen Delights (Up to 12 Cookies · 300g)';
-    if (title) title.textContent = 'Rose Petal Cookies — Dozen Delights (Up to 12 Cookies · 300g)';
-    if (desc) desc.textContent = 'Large rectangular party box (Net Weight: 300g) with protective seals. Holds up to 12 freshly baked Rose Petal Cookies.';
+    img.alt = 'Rose Petal Cookies - Dozen Delights (Up to 12 Cookies · 310g)';
+    if (title) title.textContent = 'Rose Petal Cookies — Dozen Delights (Up to 12 Cookies · 310g)';
+    if (desc) desc.textContent = 'Large rectangular party box (Net Weight: 310g) with protective seals. Holds up to 12 freshly baked Rose Petal Cookies.';
   } else if (boxKey === 'almond_snack_2pcs') {
     img.src = '/almond-box-2pcs.webp?v=2';
     img.alt = 'Almond Rich Cookies - Twin Delights (Up to 2 Cookies)';
@@ -1279,8 +1285,8 @@ function openProductBoxLightbox(boxKey) {
     if (desc) desc.textContent = 'Standard authentic bakery box with crunchy almond meets soft butter guarantee (no margarine). Holds up to 8 freshly baked almond cookies.';
   } else if (boxKey === 'almond_family_12pcs') {
     img.src = '/almond-box-12pcs.webp?v=2';
-    img.alt = 'Almond Rich Cookies - Dozen Delights (Up to 12 Cookies · 300g)';
-    if (title) title.textContent = 'Almond Rich Cookies — Dozen Delights (Up to 12 Cookies · 300g)';
+    img.alt = 'Almond Rich Cookies - Dozen Delights (Up to 12 Cookies · 310g)';
+    if (title) title.textContent = 'Almond Rich Cookies — Dozen Delights (Up to 12 Cookies · 310g)';
     if (desc) desc.textContent = 'Large festive party box with genuine cow butter & roasted almond recipe. Holds up to 12 freshly baked almond cookies.';
   } else if (boxKey === 'orange_snack_2pcs') {
     img.src = '/orange-box-2pcs.webp';
@@ -1304,9 +1310,9 @@ function openProductBoxLightbox(boxKey) {
     if (desc) desc.textContent = 'Standard authentic bakery box with delightfully flavourful pista-elaichi combo, immunity booster goodness, and zero margarine.';
   } else if (boxKey === 'oatsnuts_family_12pcs') {
     img.src = '/oats-box-12pcs.webp';
-    img.alt = 'Oats & Nuts Cookies - Dozen Delights (Up to 12 Cookies · 300g)';
-    if (title) title.textContent = 'Oats & Nuts Cookies — Dozen Delights (Up to 12 Cookies · 300g)';
-    if (desc) desc.textContent = 'Large luxury Dozen Delights pack (Net Weight: 300g) baked with nutrient-rich rolled oats, roasted walnuts, and natural plant-based Stevia.';
+    img.alt = 'Oats & Nuts Cookies - Dozen Delights (Up to 12 Cookies · 310g)';
+    if (title) title.textContent = 'Oats & Nuts Cookies — Dozen Delights (Up to 12 Cookies · 310g)';
+    if (desc) desc.textContent = 'Large luxury Dozen Delights pack (Net Weight: 310g) baked with nutrient-rich rolled oats, roasted walnuts, and natural plant-based Stevia.';
   } else if (boxKey === 'lush') {
     img.src = '/box-lush.webp';
     img.alt = 'Lush Luxury Box';
@@ -1778,7 +1784,7 @@ function renderCartDrawerBody() {
 
     if (addrLabel && changeBtn) {
       if (isPickup) {
-        addrLabel.textContent = '🏪 Nayanda Halli Studio (Bengaluru 560026)';
+        addrLabel.textContent = '🏪 Nayanda Halli Studio (Bengaluru 560039)';
         changeBtn.textContent = 'Change';
       } else {
         const savedAddr = localStorage.getItem('ming_morsels_address') || '';
@@ -1933,6 +1939,10 @@ function promptForShippingDetails(onComplete) {
               </div>
             </div>
             <div id="p-ship-modal-pin-status" style="font-size: 12px; line-height: 1.4; display: none;"></div>
+            <div id="p-ship-bengaluru-options" style="display: none; margin-top: 8px; padding: 10px; background: #FFFDF9; border: 1px solid #E8DAC8; border-radius: 10px;">
+              <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #8C533E; margin-bottom: 8px;">Select Bengaluru Delivery Speed</div>
+              <div id="p-ship-bengaluru-options-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;"></div>
+            </div>
           </div>
 
           <!-- Store Pickup Info Box (Visible when Store Pickup is selected) -->
@@ -1943,7 +1953,7 @@ function promptForShippingDetails(onComplete) {
             </div>
             <p style="margin: 6px 0 4px; color: #3D2000; font-size: 12.5px; line-height: 1.4;">
               <strong>mingmorsels Production House</strong><br/>
-              1st A, Main Road, mingmorsels, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560026
+              1st A, Main Road, mingmorsels, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560039
             </p>
 
             <!-- Dynamic Store Pickup Hours & Sunday Notice -->
@@ -2024,23 +2034,94 @@ function promptForShippingDetails(onComplete) {
   const cityInput = document.getElementById('ship-modal-city');
   const pinStatusEl = document.getElementById('p-ship-modal-pin-status');
 
+  const blrOptionsWrap = document.getElementById('p-ship-bengaluru-options');
+  const blrOptionsList = document.getElementById('p-ship-bengaluru-options-list');
+  let selectedShippingSpeed = localStorage.getItem('ming_morsels_shipping_speed') || 'standard';
+  let liveShippingQuote = null;
+
+  const renderBengaluruSpeedOptions = (pin, options) => {
+    if (!blrOptionsWrap || !blrOptionsList) return;
+    if (!options || options.length === 0 || activeDeliveryMode === 'pickup') {
+      blrOptionsWrap.style.display = 'none';
+      return;
+    }
+    if (!['standard', 'express'].includes(selectedShippingSpeed)) selectedShippingSpeed = 'standard';
+    const cartSubtotal = cartStore.getItems().reduce((sum, i) => sum + ((i.price || 150) * (i.quantity || 1)), 0);
+    const isFreeDelivery = cartSubtotal >= 1000;
+    blrOptionsWrap.style.display = 'block';
+    blrOptionsList.innerHTML = options.map(opt => {
+      const isSel = opt.id === selectedShippingSpeed;
+      const icon = opt.id === 'express' ? '🛵' : '📦';
+      const priceHtml = isFreeDelivery
+        ? `<span style="color:#2E6B1A;">FREE</span> <span style="text-decoration:line-through; color:#999; font-size:10.5px;">₹${opt.deliveryFee}</span>`
+        : `₹${opt.deliveryFee}`;
+      return `
+        <button type="button" class="p-blr-speed-opt" data-speed="${opt.id}" data-fee="${opt.deliveryFee}" style="text-align:left; padding:9px 10px; border-radius:8px; cursor:pointer; border:${isSel ? '2px solid #C6960C' : '1px solid #D5C4B3'}; background:${isSel ? '#FFF8E6' : '#FFF'}; color:#3D2000;">
+          <div style="font-size:12px; font-weight:800;">${icon} ${opt.id === 'express' ? 'Express ~1 Hr' : 'Standard (1–2 Days)'}</div>
+          <div style="font-size:11px; color:#705840; margin-top:2px;">${opt.id === 'express' ? 'Shiprocket Quick' : 'NimbusPost'}</div>
+          <div style="font-size:12.5px; font-weight:800; color:#8C5803; margin-top:4px;">${priceHtml}</div>
+        </button>
+      `;
+    }).join('');
+
+    const activeOpt = options.find(o => o.id === selectedShippingSpeed) || options[0];
+    liveShippingQuote = {
+      pincode: pin,
+      deliveryFee: activeOpt.deliveryFee,
+      estTime: activeOpt.estTime,
+      provider: activeOpt.provider
+    };
+    if (pinStatusEl) {
+      pinStatusEl.innerHTML = `✅ <strong>Bengaluru</strong> · ${activeOpt.estTime}`;
+    }
+
+    blrOptionsList.querySelectorAll('.p-blr-speed-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedShippingSpeed = btn.getAttribute('data-speed') || 'standard';
+        localStorage.setItem('ming_morsels_shipping_speed', selectedShippingSpeed);
+        renderBengaluruSpeedOptions(pin, options);
+        updatePPriceBreakdown();
+      });
+    });
+  };
+
   const checkPincodeService = async (pin) => {
     if (!pin || pin.length !== 6) {
+      liveShippingQuote = null;
       if (pinStatusEl) pinStatusEl.style.display = 'none';
+      if (blrOptionsWrap) blrOptionsWrap.style.display = 'none';
       return;
     }
     try {
-      const res = await fetch(`/api/pincode/check?pincode=${pin}`);
+      const items = cartStore.getItems();
+      const weightKg = calculateCartWeightKg(items);
+      const subtotal = items.reduce((sum, i) => sum + ((i.price || 150) * (i.quantity || 1)), 0);
+      const res = await fetch(`/api/pincode/check?pincode=${pin}&weight=${weightKg}&subtotal=${subtotal}`);
       const data = await res.json();
       if (pinStatusEl) {
         pinStatusEl.style.display = 'block';
         if (data.serviceable) {
+          if (data.isBengaluru && Array.isArray(data.deliveryOptions) && data.deliveryOptions.length > 0) {
+            renderBengaluruSpeedOptions(pin, data.deliveryOptions);
+          } else {
+            if (blrOptionsWrap) blrOptionsWrap.style.display = 'none';
+            selectedShippingSpeed = 'standard';
+            liveShippingQuote = {
+              pincode: pin,
+              deliveryFee: data.deliveryFee,
+              estTime: data.estTime,
+              provider: data.logistics_provider
+            };
+            pinStatusEl.innerHTML = `✅ <strong>${data.area || 'Serviceable Area'}</strong> · ${data.estTime}`;
+          }
           pinStatusEl.style.color = '#2E6B1A';
-          pinStatusEl.innerHTML = `✅ <strong>${data.area || 'Serviceable Area'}</strong> · ${data.estTime}`;
           if (cityInput && (!cityInput.value || cityInput.value === 'Bengaluru')) {
             cityInput.value = data.area || 'Bengaluru';
           }
+          updatePPriceBreakdown();
         } else {
+          liveShippingQuote = null;
+          if (blrOptionsWrap) blrOptionsWrap.style.display = 'none';
           pinStatusEl.style.color = '#B22222';
           pinStatusEl.innerHTML = `⚠️ ${data.error || 'Delivery not serviceable for this pincode.'}`;
         }
@@ -2064,6 +2145,9 @@ function promptForShippingDetails(onComplete) {
       if (subtotal >= 1000) {
         deliveryFee = 0;
         isFree = true;
+      } else if (liveShippingQuote && liveShippingQuote.pincode === pin && liveShippingQuote.deliveryFee !== undefined) {
+        deliveryFee = Number(liveShippingQuote.deliveryFee);
+        isFree = deliveryFee === 0;
       } else {
         if (pin.startsWith('560')) {
           deliveryFee = 49;
@@ -2174,8 +2258,8 @@ function promptForShippingDetails(onComplete) {
     let city = 'Bengaluru';
 
     if (activeDeliveryMode === 'pickup') {
-      address = 'Store Pickup: mingmorsels Production House, 1st A, Main Road, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560026';
-      pincode = '560026';
+      address = 'Store Pickup: mingmorsels Production House, 1st A, Main Road, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560039';
+      pincode = '560039';
     } else {
       const rawAddr = document.getElementById('ship-modal-address').value.trim();
       city = (document.getElementById('ship-modal-city')?.value || 'Bengaluru').trim();
@@ -2201,6 +2285,7 @@ function promptForShippingDetails(onComplete) {
     localStorage.setItem('ming_morsels_pincode', pincode);
     localStorage.setItem('ming_morsels_city', city);
     localStorage.setItem('ming_morsels_delivery_mode', activeDeliveryMode);
+    localStorage.setItem('ming_morsels_shipping_speed', pincode.startsWith('560') ? selectedShippingSpeed : 'standard');
     localStorage.setItem('ming_morsels_pay_method', 'PREPAID');
 
     const userProfile = JSON.parse(localStorage.getItem('user_profile') || '{}');
@@ -2211,6 +2296,7 @@ function promptForShippingDetails(onComplete) {
     userProfile.pincode = pincode;
     userProfile.city = city;
     userProfile.delivery_mode = activeDeliveryMode;
+    userProfile.shipping_speed = pincode.startsWith('560') ? selectedShippingSpeed : 'standard';
     userProfile.payment_method = 'PREPAID';
     localStorage.setItem('user_profile', JSON.stringify(userProfile));
 
@@ -2298,7 +2384,7 @@ async function handleRazorpayProductCheckout() {
 
     let shippingAddress = details.address || '';
     if (isPickup) {
-      shippingAddress = 'Store Pickup: mingmorsels Production House, 1st A, Main Road, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560026';
+      shippingAddress = 'Store Pickup: mingmorsels Production House, 1st A, Main Road, 1st Cross Rd, SLV layout, Phase 3, Nayanda Halli, Bengaluru, Karnataka 560039';
     } else if (!shippingAddress || shippingAddress.length < 5) {
       shippingAddress = 'Bengaluru Urban';
     }
@@ -2318,6 +2404,8 @@ async function handleRazorpayProductCheckout() {
         user_name: name,
         user_phone: phone,
         shipping_address: shippingAddress,
+        delivery_mode: details.delivery_mode || localStorage.getItem('ming_morsels_delivery_mode') || 'courier',
+        shipping_speed: details.shipping_speed || localStorage.getItem('ming_morsels_shipping_speed') || 'standard',
         payment_method: 'PREPAID'
       })
     });
